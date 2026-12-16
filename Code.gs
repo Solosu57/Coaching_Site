@@ -1,0 +1,132 @@
+/**
+ * 教練回報系統：Google Apps Script 後端
+ * Coaching check-in backend (Google Apps Script)
+ *
+ * 1. 在 Google 試算表裡：擴充功能 → Apps Script，把這整份貼上。
+ * 2. 把下面的 CLIENT_ID 換成你在 Google Cloud 建立的 OAuth 用戶端 ID。
+ * 3. 部署 → 新增部署作業 → 網頁應用程式；執行身分：我；存取權：所有人。
+ *
+ * 學員用 Google 帳號登入網站，這裡驗證登入憑證，
+ * 只有 Students 分頁裡 active = TRUE 的 email 可以使用，
+ * 每個人只會拿到、也只能寫入自己的資料。
+ */
+const CLIENT_ID = 'PASTE_YOUR_CLIENT_ID.apps.googleusercontent.com';
+const TZ = 'Asia/Taipei';
+
+function doPost(e) {
+  let out;
+  try {
+    const req = JSON.parse(e.postData.contents);
+    const email = verifyToken_(req.token);
+    const student = findStudent_(email);
+    if (!student) throw new Error('not_enrolled');
+    if (req.action === 'bootstrap') out = bootstrap_(student);
+    else if (req.action === 'save') out = saveCheckin_(student, req.checkin || {});
+    else throw new Error('bad_action');
+    out.ok = true;
+  } catch (err) {
+    out = { ok: false, error: String(err && err.message || err) };
+  }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet() {
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, service: 'coaching-checkin' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+/** 驗證 Google 登入憑證，回傳 email。 */
+function verifyToken_(token) {
+  if (!token) throw new Error('no_token');
+  const res = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(token), { muteHttpExceptions: true });
+  if (res.getResponseCode() !== 200) throw new Error('bad_token');
+  const t = JSON.parse(res.getContentText());
+  if (t.aud !== CLIENT_ID) throw new Error('bad_audience');
+  if (String(t.email_verified) !== 'true') throw new Error('unverified_email');
+  if (Number(t.exp) * 1000 < Date.now()) throw new Error('expired');
+  return String(t.email).trim().toLowerCase();
+}
+
+/** 讀一個分頁，回傳物件陣列（第一列是欄位名稱）。 */
+function table_(name) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(name);
+  if (!sh) throw new Error('missing_sheet_' + name);
+  const values = sh.getDataRange().getValues();
+  const head = values.shift().map(String);
+  const rows = values
+    .map((r, i) => { const o = { _row: i + 2 }; head.forEach((k, j) => { if (k) o[k] = clean_(r[j]); }); return o; })
+    .filter(o => head.some(k => k && o[k] !== ''));
+  return { sh, head, rows };
+}
+
+function clean_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, TZ, 'yyyy-MM-dd');
+  return v;
+}
+
+function truthy_(v) { return v === true || String(v).toUpperCase() === 'TRUE'; }
+function strip_(o) { const c = Object.assign({}, o); delete c._row; return c; }
+
+function findStudent_(email) {
+  return table_('Students').rows.find(s => String(s.email).trim().toLowerCase() === email && truthy_(s.active)) || null;
+}
+
+function bootstrap_(student) {
+  const pid = String(student.programId);
+  const email = String(student.email).trim().toLowerCase();
+  const program = table_('Programs').rows.find(p => String(p.programId) === pid) || {};
+  const days = table_('Days').rows.filter(d => String(d.programId) === pid).map(d => Object.assign(strip_(d), { posing: truthy_(d.posing) }));
+  const exercises = table_('Exercises').rows.filter(x => String(x.programId) === pid)
+    .map(x => Object.assign(strip_(x), { log: truthy_(x.log) }))
+    .sort((a, b) => a.day - b.day || a.order - b.order);
+  const videos = table_('Videos').rows.filter(v => String(v.programId) === pid).map(strip_);
+  const checkins = table_('Checkins').rows
+    .filter(c => String(c.email).trim().toLowerCase() === email)
+    .map(c => { const o = strip_(c); delete o.email; delete o.savedAt; try { o.lifts = o.lifts ? JSON.parse(o.lifts) : []; } catch (e) { o.lifts = []; } return o; })
+    .sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 120);
+  const fb = table_('Feedback').rows
+    .filter(f => String(f.email).trim().toLowerCase() === email && truthy_(f.publish))
+    .sort((a, b) => a.week < b.week ? 1 : -1)[0];
+  return {
+    student: { name: student.name, email: email },
+    program: strip_(program), days, exercises, videos, checkins,
+    feedback: fb ? { week: fb.week, textZh: fb.textZh || fb.text || '', textEn: fb.textEn || '' } : null
+  };
+}
+
+function num_(v, lo, hi) {
+  if (v === null || v === undefined || v === '') return '';
+  const n = Number(v);
+  if (!isFinite(n) || n < lo || n > hi) return '';
+  return n;
+}
+function text_(v, max) { return String(v == null ? '' : v).slice(0, max); }
+
+function saveCheckin_(student, c) {
+  const date = String(c.date || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('bad_date');
+  const email = String(student.email).trim().toLowerCase();
+  const lifts = Array.isArray(c.lifts) ? c.lifts.slice(0, 12).map(l => ({ ex: text_(l.ex, 80), kg: num_(l.kg, 0, 400), reps: num_(l.reps, 0, 100) })) : [];
+  const status = ['done', 'partial', 'rest'].indexOf(c.status) >= 0 ? c.status : '';
+  const record = {
+    email, date, status,
+    weight: num_(c.weight, 25, 200), fatigue: num_(c.fatigue, 1, 10), sleep: num_(c.sleep, 0, 16),
+    cycle: num_(c.cycle, 1, 60), runKm: num_(c.runKm, 0, 60), runPace: text_(c.runPace, 12),
+    lifts: JSON.stringify(lifts), notes: text_(c.notes, 1500),
+    savedAt: Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm')
+  };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const t = table_('Checkins');
+    const values = [t.head.map(k => record[k] !== undefined ? record[k] : '')];
+    const existing = t.rows.find(r => String(r.email).trim().toLowerCase() === email && r.date === date);
+    const row = existing ? existing._row : t.sh.getLastRow() + 1;
+    const range = t.sh.getRange(row, 1, 1, t.head.length);
+    range.setNumberFormat('@');
+    range.setValues(values.map(r => r.map(String)));
+  } finally {
+    lock.releaseLock();
+  }
+  return { saved: date };
+}

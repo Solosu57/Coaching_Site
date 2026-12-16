@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Training · 訓練</title>
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#121212" id="themeColor">
+<link rel="stylesheet" href="fonts/fonts.css">
+<script>
+/* 套用上次的主題和語言，避免畫面閃一下 */
+(function () {
+  var p = {}; try { p = JSON.parse(localStorage.getItem("prefs") || "{}"); } catch (e) {}
+  var dark = p.theme ? p.theme === "dark" : !(window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  document.documentElement.lang = p.lang === "en" ? "en" : "zh-Hant";
+})();
+</script>
+<style>
+:root{--ac:#D9C3A1;--ai:#1E1913;--r:22px;
+  --font:'Source Serif 4','Noto Serif TC','Noto Serif CJK TC','Songti TC',serif}
+[data-theme=dark]{color-scheme:dark;--bg:#121212;--c1:#1E1E1E;--c2:#2B2B2B;--tx:#F3F1EE;--mu:#A39E96;--up:#D9C3A1;--line:#2B2B2B}
+[data-theme=light]{color-scheme:light;--bg:#F3F1ED;--c1:#FFFFFF;--c2:#ECE8E1;--tx:#1C1A17;--mu:#776F66;--up:#8A6A3E;--line:#E4DED5}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx)}
+body{font:500 15px/1.6 var(--font);-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+[hidden]{display:none!important}
+.app{max-width:480px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(120px + env(safe-area-inset-bottom))}
+.app.form{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-weight:600;margin:0;line-height:1.25}
+h1{font-size:26px}h2{font-size:17px}
+.mut{color:var(--mu)}
+.sm{font-size:13px}.xs{font-size:12px}
+.acc{background:var(--ac);color:var(--ai)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+
+/* top bar */
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px}
+.bar .ttl{font-size:17px;font-weight:600;text-align:center;flex:1}
+.ic{width:40px;height:40px;border-radius:50%;background:var(--c2);border:0;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex:none}
+.ics{display:flex;gap:6px}
+.sp{width:40px;flex:none}
+
+/* cards */
+.card{background:var(--c1);border-radius:var(--r);padding:15px 16px;margin-top:12px}
+.lb{font-size:13px;color:var(--mu);margin-bottom:6px}
+.acc .lb,.acc .mut{color:var(--ai);opacity:.72}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid2 .card,.grid3 .card{margin-top:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.big{font-size:52px;font-weight:600;line-height:1}
+.num{font-size:30px;font-weight:600;line-height:1.1}
+.unit{font-size:13px;color:var(--mu);margin-left:3px;font-weight:500}
+.btn{display:block;width:100%;border:0;border-radius:99px;padding:13px;font-size:16px;font-weight:600;text-align:center;text-decoration:none}
+.btn.ghost{background:var(--c2);color:var(--tx)}
+.tag{font-size:12px;padding:2px 10px;border-radius:99px;background:var(--c2);white-space:nowrap}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+
+/* segmented */
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--c2);border-radius:99px;padding:3px;gap:2px}
+.seg button{border:0;background:none;border-radius:99px;padding:9px 4px;font-size:14px;color:var(--mu)}
+.seg button.on{background:var(--ac);color:var(--ai);font-weight:600}
+.seg.mini button{font-size:12px;padding:5px 2px}
+
+/* bottom nav */
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:calc(100% - 20px);max-width:460px;height:64px;border-radius:26px;background:var(--c1);display:grid;grid-template-columns:1fr 1fr 72px 1fr 1fr;align-items:center;z-index:10;box-shadow:0 8px 30px rgba(0,0,0,.18)}
+.nav button{border:0;background:none;height:100%;font-size:13px;color:var(--mu)}
+.nav button.on{color:var(--tx);font-weight:600}
+.nav .plus{width:56px;height:56px;margin:-30px auto 0;border-radius:50%;background:var(--ac);color:var(--ai);font-size:30px;line-height:1;border:6px solid var(--bg);display:flex;align-items:center;justify-content:center;padding:0 0 3px}
+.fade{position:fixed;left:0;right:0;bottom:0;height:110px;background:linear-gradient(transparent,var(--bg) 60%);pointer-events:none;z-index:9}
+
+/* home */
+.hello{font-size:26px;font-weight:600;line-height:1.2}
+.ring{display:block;margin:4px auto 0}
+.fb3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.7}
+
+/* program */
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
+.days button{border:0;border-radius:13px;background:var(--c1);color:var(--mu);padding:9px 0;font-size:14px;position:relative}
+.days button.on{background:var(--ac);color:var(--ai);font-weight:600}
+.days button.today:not(.on)::after{content:"";position:absolute;left:50%;bottom:4px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--ac)}
+.dtitle{font-size:24px;font-weight:600;margin-top:16px;line-height:1.3}
+.lead{font-size:14px;line-height:1.75;color:var(--mu);margin-top:8px}
+.ex{background:var(--c1);border-radius:20px;margin-top:10px;overflow:hidden}
+.exh{display:flex;gap:12px;align-items:center;padding:11px 12px}
+.tile{width:48px;height:48px;border-radius:15px;background:var(--c2);display:flex;align-items:center;justify-content:center;flex:none;color:var(--tx);text-decoration:none}
+.tile.acc{color:var(--ai)}
+.tile.off{opacity:.35}
+.exb{flex:1;border:0;background:none;text-align:left;padding:2px 0;display:flex;align-items:center;gap:8px}
+.exb .n{font-size:16px;font-weight:600;line-height:1.35}
+.exb .s{font-size:13px;color:var(--mu);margin-top:2px}
+.chev{margin-left:auto;color:var(--mu);transition:transform .2s;flex:none}
+.ex.open .chev{transform:rotate(180deg)}
+.exd{padding:0 16px 8px}
+.sec{padding:12px 0;border-top:1px solid var(--line)}
+.sec:first-child{border-top:0;padding-top:2px}
+.k{font-size:12px;letter-spacing:.1em;color:var(--up);font-weight:600;margin-bottom:3px}
+.sec p{margin:0;font-size:14.5px;line-height:1.75}
+.note{background:transparent;border:1px solid var(--line);border-radius:var(--r);padding:13px 16px;margin-top:12px;font-size:14px;line-height:1.7}
+.vids{margin-top:8px}
+.vids h3{font-size:12px;letter-spacing:.06em;color:var(--up);margin:14px 0 2px;font-weight:600}
+.vids a{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none;font-size:14px}
+.vids a span:last-child{color:var(--mu);font-size:12px;white-space:nowrap}
+details summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;padding-top:10px}
+details summary::-webkit-details-marker{display:none}
+details[open] summary .chev{transform:rotate(180deg)}
+
+/* check-in */
+.datebtn{display:flex;justify-content:center;margin-top:2px}
+.datebtn label{position:relative;font-size:13px;color:var(--mu);padding:4px 12px;border-radius:99px;background:var(--c2)}
+.datebtn input{position:absolute;inset:0;opacity:0;width:100%}
+.wrow{display:flex;justify-content:space-between;align-items:center}
+.winput{border:0;background:none;font-size:40px;font-weight:600;width:3.3em;padding:0;line-height:1.05}
+.winput::placeholder{color:var(--mu);opacity:.4}
+.step{display:flex;flex-direction:column;gap:8px}
+.step button{width:44px;height:44px;border-radius:50%;border:0;background:var(--c2);font-size:20px}
+.step button:first-child{background:var(--ac);color:var(--ai)}
+.lift{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.lift:last-child{border-bottom:0}.lift .n{flex:1;line-height:1.35}
+.box{background:var(--c2);border:0;border-radius:11px;padding:8px 0;width:54px;text-align:center;font-size:15px}
+.box::placeholder{color:var(--mu);opacity:.7}
+.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.dots button{border:0;border-radius:9px;background:var(--c2);color:var(--mu);font-size:13px;padding:9px 0}
+.dots button.on{background:var(--ac);color:var(--ai);font-weight:600}
+.fin{border:0;background:none;font-size:22px;font-weight:600;width:3.2em;padding:0}
+input.fin::-webkit-inner-spin-button,.winput::-webkit-inner-spin-button,.box::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+.fin::placeholder{color:var(--mu);opacity:.45}
+textarea.fin{width:100%;font-size:15px;font-weight:500;min-height:72px;resize:vertical;line-height:1.6}
+.savebar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:calc(100% - 32px);max-width:448px;z-index:10}
+.savebar .btn{padding:15px;box-shadow:0 8px 30px rgba(0,0,0,.22)}
+.toast{text-align:center;font-size:13px;min-height:20px;margin-bottom:6px;color:var(--up)}
+
+/* progress */
+.r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.r:last-child{border-bottom:0}
+.up{color:var(--up);font-weight:600}
+svg.chart{display:block;width:100%;height:150px;margin-top:10px}
+.rec{display:grid;grid-template-columns:3.4em 1fr auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rec:last-child{border-bottom:0}
+
+/* me */
+.av{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:600}
+.set{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 0}
+.set .seg{width:190px}
+
+/* accent wins over card/tile backgrounds */
+.card.acc,.tile.acc{background:var(--ac);color:var(--ai)}
+
+/* gate */
+.gate{min-height:80vh;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.gate .mark{width:64px;height:64px;border-radius:20px;margin:0 auto 18px}
+#gsi{display:flex;justify-content:center;margin-top:22px;min-height:44px}
+.demo{font-size:12px;text-align:center;padding:6px;border-radius:12px;background:var(--c2);color:var(--mu);margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="demo" id="demoBar" hidden></div>
+
+  <!-- 登入 -->
+  <section id="gate" class="gate">
+    <div class="mark acc"></div>
+    <h1 data-t="gateTitle"></h1>
+    <p class="mut" data-t="gateSub"></p>
+    <div id="gsi"></div>
+    <p class="mut sm" id="gateMsg" role="status"></p>
+    <div style="margin-top:18px"><button class="ic" data-act="lang" style="width:auto;padding:0 16px;border-radius:99px"></button></div>
+  </section>
+
+  <!-- 首頁 -->
+  <section id="home" hidden>
+    <div class="bar">
+      <div><div class="mut sm" id="hDate"></div><div class="hello" id="hHello"></div></div>
+      <div class="ics"><button class="ic" data-act="lang"></button><button class="ic" data-act="theme" aria-label="Theme">◐</button></div>
+    </div>
+    <div class="card acc" id="hCount">
+      <div class="row" style="align-items:flex-end">
+        <div><div class="lb" data-t="toShow"></div><div class="big" id="hDays"></div><div class="sm mut" id="hShow" style="margin-top:6px"></div></div>
+        <div class="sm" id="hStage" style="text-align:right;max-width:46%;line-height:1.5;opacity:.85"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row"><span style="font-weight:600" data-t="today"></span><span class="tag" id="hWd"></span></div>
+      <div style="font-size:20px;font-weight:600;margin-top:8px;line-height:1.35" id="hTitle"></div>
+      <div class="mut sm" id="hSub" style="margin-top:3px"></div>
+      <button class="btn acc" style="margin-top:14px" id="hGo"></button>
+    </div>
+    <div class="grid2">
+      <div class="card"><div class="lb" data-t="weekDone"></div><svg class="ring" id="hRing" viewBox="0 0 80 80" width="84" height="84"></svg></div>
+      <div class="card"><div class="lb" data-t="avg7"></div><div class="num" id="hAvg"></div><svg id="hSpark" viewBox="0 0 100 34" width="100%" height="34" preserveAspectRatio="none" style="margin-top:8px"></svg></div>
+    </div>
+    <div class="card" id="hFb" role="button" tabindex="0"><div class="lb" data-t="coachFb"></div><div class="fb3" id="hFbText"></div></div>
+  </section>
+
+  <!-- 課表 -->
+  <section id="plan" hidden>
+    <div class="bar"><span class="sp"></span><span class="ttl" data-t="program"></span><div class="ics"><button class="ic" data-act="lang"></button></div></div>
+    <div class="days" id="days"></div>
+    <div class="dtitle" id="pTitle"></div>
+    <div class="mut sm" id="pSub" style="margin-top:2px"></div>
+    <div class="lead" id="pIntro"></div>
+    <div id="pList"></div>
+    <div class="note" id="pNote" hidden></div>
+    <div class="card" id="pPosing" hidden>
+      <h2 data-t="posing"></h2>
+      <p class="sm" id="pPosingText" style="margin:8px 0 0;line-height:1.75"></p>
+      <details><summary><span data-t="posingVids"></span><svg class="chev" width="14" height="14" viewBox="0 0 14 14"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></summary><div class="vids" id="pVids"></div></details>
+    </div>
+    <button class="btn acc" id="pLog" style="margin-top:16px" data-t="logToday"></button>
+  </section>
+
+  <!-- 今日回報 -->
+  <section id="log" hidden>
+    <form id="form" autocomplete="off" novalidate>
+      <div class="bar"><button type="button" class="ic" id="back" aria-label="Back">‹</button><span class="ttl" data-t="checkin"></span><button type="button" class="ic" data-act="lang"></button></div>
+      <div class="datebtn"><label><span id="lDate"></span><input type="date" id="date" aria-label="Date"></label></div>
+      <div class="card">
+        <div class="wrow">
+          <div><div class="lb" data-t="weight"></div><input class="winput" id="weight" type="number" inputmode="decimal" step="0.1" min="25" max="200" placeholder="52.4"><span class="unit">kg</span><div class="mut xs" id="lAvg" style="margin-top:4px"></div></div>
+          <div class="step"><button type="button" id="wUp" aria-label="+0.1">+</button><button type="button" id="wDn" aria-label="−0.1">−</button></div>
+        </div>
+      </div>
+      <div class="card"><div class="lb" data-t="session"></div><div class="seg" id="status"></div></div>
+      <div class="card" id="liftCard"><div class="lb" data-t="lifts"></div><div id="lifts"></div></div>
+      <div class="card" id="runCard"><div class="lb" data-t="run"></div>
+        <div class="grid2" style="gap:12px">
+          <div><input class="fin" id="runKm" type="number" inputmode="decimal" step="0.1" min="0" placeholder="10"><span class="unit">km</span></div>
+          <div><input class="fin" id="runPace" type="text" inputmode="numeric" placeholder="6:20"><span class="unit">/km</span></div>
+        </div>
+      </div>
+      <div class="card"><div class="lb" data-t="fatigue"></div><div class="dots" id="fatigue"></div></div>
+      <div class="grid2">
+        <div class="card"><div class="lb" data-t="sleep"></div><input class="fin" id="sleep" type="number" inputmode="decimal" step="0.5" min="0" max="16" placeholder="7.5"><span class="unit" data-t="hrs"></span></div>
+        <div class="card"><div class="lb" data-t="cycle"></div><input class="fin" id="cycle" type="number" inputmode="numeric" min="1" max="60" placeholder="—"><span class="unit" data-t="dayU"></span></div>
+      </div>
+      <div class="card"><div class="lb" data-t="notes"></div><textarea class="fin" id="notes" data-tp="notesPh"></textarea></div>
+      <div class="savebar"><div class="toast" id="toast" role="status"></div><button class="btn acc" type="submit" id="saveBtn"></button></div>
+    </form>
+  </section>
+
+  <!-- 進度 -->
+  <section id="progress" hidden>
+    <div class="bar"><h1 data-t="progress"></h1><div class="ics"><button class="ic" data-act="lang"></button><button class="ic" data-act="theme" aria-label="Theme">◐</button></div></div>
+    <div class="card acc" id="gFb" hidden><div class="lb" id="gFbWeek"></div><div id="gFbText" style="font-size:14.5px;line-height:1.75;white-space:pre-line"></div></div>
+    <div class="grid3" id="gStats"></div>
+    <div class="card">
+      <div class="row"><h2 data-t="trend"></h2><div class="seg mini" id="range" style="width:150px"></div></div>
+      <svg class="chart" id="chart" role="img" aria-label="Weight trend"></svg>
+      <div class="mut xs" data-t="trendKey" style="margin-top:4px"></div>
+    </div>
+    <div class="card" id="gLiftCard"><h2 data-t="liftProg"></h2><div id="gLifts" style="margin-top:4px"></div></div>
+    <div class="card"><h2 data-t="recent"></h2><div id="gRecent" style="margin-top:4px"></div></div>
+  </section>
+
+  <!-- 我的 -->
+  <section id="me" hidden>
+    <div class="bar"><h1 data-t="me"></h1></div>
+    <div class="card row" style="justify-content:flex-start;gap:14px">
+      <div class="av acc" id="mAv"></div>
+      <div><div style="font-size:19px;font-weight:600" id="mName"></div><div class="mut sm" id="mEmail"></div></div>
+    </div>
+    <div class="card"><div class="lb" data-t="myProgram"></div><div style="font-size:18px;font-weight:600" id="mProg"></div><div class="mut sm" id="mPhase" style="margin-top:4px;line-height:1.6"></div></div>
+    <div class="card">
+      <div class="set"><span data-t="language"></span><div class="seg" id="mLang"></div></div>
+      <div class="set" style="border-top:1px solid var(--line)"><span data-t="theme"></span><div class="seg" id="mTheme"></div></div>
+    </div>
+    <button class="btn ghost" id="signOut" style="margin-top:16px" data-t="signOut"></button>
+  </section>
+</div>
+
+<div class="fade" id="fade" hidden></div>
+<nav class="nav" id="nav" hidden>
+  <button data-v="home" data-t="home"></button>
+  <button data-v="plan" data-t="program"></button>
+  <button class="plus" data-v="log" aria-label="Check-in">+</button>
+  <button data-v="progress" data-t="progress"></button>
+  <button data-v="me" data-t="me"></button>
+</nav>
+
+<script>
+/* ===== 設定：部署後填這兩個 ===== */
+const CONFIG = {
+  API_URL: "",          // Apps Script 網頁應用程式網址（結尾 /exec）
+  GOOGLE_CLIENT_ID: ""  // Google Cloud OAuth 用戶端 ID
+};
+</script>
+<script>
+{
+const T = {
+  zh: {
+    gateTitle: "你的訓練計畫", gateSub: "用 Google 帳號登入，查看課表和每日回報", loading: "載入中…",
+    notEnrolled: "這個帳號還沒加入，請聯絡教練。", signInAgain: "請重新登入。", offline: "無法連線，請稍後再試。", error: "發生錯誤，請稍後再試。",
+    demo: "範例資料預覽，尚未連接試算表",
+    hi: "嗨，", toShow: "距離比賽", daysU: "天", today: "今天的訓練", weekDone: "本週完成", avg7: "7 天平均", coachFb: "教練的回饋",
+    startTraining: "開始訓練", logged: "今天已回報", rest: "好好休息", restSub: "今天是休息日", noFb: "教練的回饋會出現在這裡。",
+    exercises: n => `${n} 個動作`, home: "首頁", program: "課表", progress: "進度", me: "我的",
+    why: "為什麼", how: "怎麼做", prog: "進步目標", demoVid: "看示範", posing: "Posing 練習 · 15 分鐘", posingVids: "示範影片", logToday: "回報今天",
+    checkin: "今日回報", weight: "早上空腹體重", avgHint: v => `7 天平均 ${v} kg`, session: "今天的訓練",
+    st: { done: "完成", partial: "部分完成", rest: "休息" },
+    lifts: "主要動作 · 最好的一組（kg × 下）", run: "跑步 · 距離與配速", fatigue: "疲勞程度（1 很有精神，10 很累）",
+    sleep: "睡眠", hrs: "小時", cycle: "生理期第幾天（選填）", dayU: "天", notes: "今天的心得", notesPh: "痠痛、精神、哪個動作做對了…",
+    save: "送出今天的紀錄", update: "更新這天的紀錄", saving: "儲存中…", saved: "已送出，辛苦了！", saveFail: "儲存失敗，請再試一次。",
+    trend: "體重趨勢", trendKey: "淡線：每天　粗線：7 天平均", ranges: ["2 週", "1 個月", "全部"], needMore: "多記錄幾天就會出現趨勢",
+    avgFat: "平均疲勞", liftProg: "近 4 週動作進步", recent: "最近的回報", none: "還沒有紀錄",
+    fbWeek: w => `教練的回饋 · ${w} 這週`, myProgram: "我的課程", language: "語言", theme: "外觀",
+    langs: ["中文", "English"], themes: ["深色", "淺色"], signOut: "登出", wd: ["一", "二", "三", "四", "五", "六", "日"]
+  },
+  en: {
+    gateTitle: "Your training plan", gateSub: "Sign in with Google to see your program and daily check-ins", loading: "Loading…",
+    notEnrolled: "This Google account isn't enrolled yet. Please contact your coach.", signInAgain: "Please sign in again.", offline: "Couldn't connect. Please try again.", error: "Something went wrong. Please try again.",
+    demo: "Preview with sample data · not connected to the sheet yet",
+    hi: "Hi, ", toShow: "Days to show", daysU: "days", today: "Today's session", weekDone: "This week", avg7: "7-day average", coachFb: "From your coach",
+    startTraining: "Start training", logged: "Logged today", rest: "Rest well", restSub: "Today is a rest day", noFb: "Your coach's feedback will show up here.",
+    exercises: n => `${n} exercise${n === 1 ? "" : "s"}`, home: "Home", program: "Program", progress: "Progress", me: "Me",
+    why: "WHY", how: "HOW", prog: "PROGRESS", demoVid: "Watch", posing: "Posing practice · 15 min", posingVids: "Demo videos", logToday: "Log today",
+    checkin: "Check-in", weight: "Morning weight, fasted", avgHint: v => `7-day average ${v} kg`, session: "Today's session",
+    st: { done: "Done", partial: "Partial", rest: "Rest" },
+    lifts: "Key lifts · best set (kg × reps)", run: "Run · distance and pace", fatigue: "Fatigue (1 = fresh, 10 = exhausted)",
+    sleep: "Sleep", hrs: "hrs", cycle: "Cycle day (optional)", dayU: "", notes: "Notes", notesPh: "Soreness, energy, what clicked…",
+    save: "Save today's check-in", update: "Update this check-in", saving: "Saving…", saved: "Saved. Nice work!", saveFail: "Couldn't save. Please try again.",
+    trend: "Weight trend", trendKey: "Thin line: daily   Thick line: 7-day average", ranges: ["2 wk", "1 mo", "All"], needMore: "Log a few days to see your trend",
+    avgFat: "Avg fatigue", liftProg: "Lift progress · 4 weeks", recent: "Recent check-ins", none: "No check-ins yet",
+    fbWeek: w => `From your coach · week of ${w}`, myProgram: "My program", language: "Language", theme: "Appearance",
+    langs: ["中文", "English"], themes: ["Dark", "Light"], signOut: "Sign out", wd: ["M", "T", "W", "T", "F", "S", "S"]
+  }
+};
+
+const $ = id => document.getElementById(id);
+const DEMO = !CONFIG.API_URL;
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parse = s => { const [y, m, d] = String(s).split("-").map(Number); return new Date(y, m - 1, d); };
+const dayOf = s => { const g = parse(s).getDay(); return g === 0 ? 7 : g; };
+const num = v => { if (v === "" || v == null) return null; const n = Number(v); return Number.isFinite(n) ? n : null; };
+const fmt = (n, dp = 1) => n == null ? "—" : n.toFixed(dp);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const safeUrl = u => /^https:\/\//.test(String(u || "")) ? u : null;
+const SVG = "http://www.w3.org/2000/svg";
+const sv = (tag, attrs) => { const e = document.createElementNS(SVG, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+const isRun = x => /run/i.test(x.nameEn || "");
+
+let prefs = {}; try { prefs = JSON.parse(localStorage.getItem("prefs") || "{}"); } catch (e) {}
+let lang = prefs.lang === "en" ? "en" : "zh";
+const t = () => T[lang];
+const L = (o, base) => o ? (o[base + (lang === "zh" ? "Zh" : "En")] || o[base + (lang === "zh" ? "En" : "Zh")] || "") : "";
+const savePrefs = () => { try { localStorage.setItem("prefs", JSON.stringify(prefs)); } catch (e) {} };
+
+let token = null, data = null, view = "home", viewDay = dayOf(ymd(new Date())), status = "done", fatigue = null, range = 0;
+const openEx = new Set();
+
+/* ----- api ----- */
+async function api(action, payload) {
+  if (DEMO) {
+    if (action === "bootstrap") return (await fetch("demo.json")).json();
+    if (action === "save") return { ok: true, saved: payload.checkin.date };
+  }
+  const r = await fetch(CONFIG.API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ action, token }, payload || {})) });
+  return r.json();
+}
+
+/* ----- language & theme ----- */
+function applyStatic() {
+  document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
+  document.querySelectorAll("[data-t]").forEach(e => { const v = t()[e.dataset.t]; if (typeof v === "string") e.textContent = v; });
+  document.querySelectorAll("[data-tp]").forEach(e => e.placeholder = t()[e.dataset.tp]);
+  document.querySelectorAll("[data-act=lang]").forEach(b => { b.textContent = lang === "zh" ? "EN" : "中"; b.setAttribute("aria-label", lang === "zh" ? "Switch to English" : "切換成中文"); });
+  $("demoBar").textContent = t().demo;
+  $("themeColor").content = document.documentElement.dataset.theme === "dark" ? "#121212" : "#F3F1ED";
+}
+function setLang(l) { lang = l; prefs.lang = l; savePrefs(); applyStatic(); if (data) renderAll(); }
+function setTheme(th) { document.documentElement.dataset.theme = th; prefs.theme = th; savePrefs(); applyStatic(); if (data) renderAll(); }
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  if (b.dataset.act === "lang") setLang(lang === "zh" ? "en" : "zh");
+  if (b.dataset.act === "theme") setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+});
+
+/* ----- sign in ----- */
+function signedIn(cred) { token = cred; try { sessionStorage.setItem("idt", cred); } catch (e) {} load(); }
+function showGate(msg) {
+  ["home", "plan", "log", "progress", "me"].forEach(v => $(v).hidden = true);
+  $("nav").hidden = true; $("fade").hidden = true; $("gate").hidden = false; $("gateMsg").textContent = msg || "";
+}
+async function load() {
+  $("gateMsg").textContent = t().loading;
+  try {
+    const res = await api("bootstrap");
+    if (!res.ok) {
+      if (["bad_token", "expired", "bad_audience"].includes(res.error)) { try { sessionStorage.removeItem("idt"); } catch (e) {} showGate(t().signInAgain); }
+      else showGate(res.error === "not_enrolled" ? t().notEnrolled : t().error);
+      return;
+    }
+    data = res;
+    data.checkins = (data.checkins || []).map(c => Object.assign({}, c, { weight: num(c.weight), fatigue: num(c.fatigue), sleep: num(c.sleep), cycle: num(c.cycle), runKm: num(c.runKm), lifts: Array.isArray(c.lifts) ? c.lifts : [] }))
+      .sort((a, b) => a.date < b.date ? 1 : -1);
+    $("gate").hidden = true;
+    $("date").value = ymd(new Date());
+    renderAll();
+    const h = location.hash.slice(1);
+    show(["plan", "log", "progress", "me"].includes(h) ? h : "home");
+  } catch (e) { showGate(t().offline); }
+}
+
+/* ----- navigation ----- */
+function show(v) {
+  view = v;
+  ["home", "plan", "log", "progress", "me"].forEach(x => $(x).hidden = x !== v);
+  const form = v === "log";
+  $("nav").hidden = form; $("fade").hidden = form; $("app").classList.toggle("form", form);
+  document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  if (v === "progress") drawChart();
+  if (v === "log") fillForm();
+  history.replaceState(null, "", v === "home" ? location.pathname : "#" + v);
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll(".nav button").forEach(b => b.onclick = () => { if (b.dataset.v === "log") $("date").value = ymd(new Date()); show(b.dataset.v); });
+$("back").onclick = () => show(prevView || "home");
+let prevView = "home";
+const goLog = () => { prevView = view; $("date").value = ymd(new Date()); show("log"); };
+
+/* ----- data helpers ----- */
+const dayRow = d => (data.days || []).find(x => Number(x.day) === d) || {};
+const exFor = d => (data.exercises || []).filter(x => Number(x.day) === d).sort((a, b) => a.order - b.order);
+const trainingDays = () => [1, 2, 3, 4, 5, 6, 7].filter(d => exFor(d).length);
+function daySub(d) {
+  const ex = exFor(d), lifts = ex.filter(x => !isRun(x)), runs = ex.filter(isRun);
+  const parts = [];
+  if (lifts.length) parts.push(t().exercises(lifts.length));
+  runs.forEach(r => parts.push(`${L(r, "name")} ${L(r, "sets")}`));
+  return parts.length ? parts.join(" · ") : t().restSub;
+}
+function avg7(list, end) {
+  const e = parse(end), s = new Date(e); s.setDate(s.getDate() - 6);
+  const w = list.filter(x => x.weight != null && parse(x.date) >= s && parse(x.date) <= e).map(x => x.weight);
+  return w.length ? w.reduce((a, b) => a + b, 0) / w.length : null;
+}
+const weekStart = () => { const m = new Date(); m.setDate(m.getDate() - ((m.getDay() + 6) % 7)); return ymd(m); };
+const liftName = key => { const [en, zh] = String(key).split(" · "); return lang === "zh" ? (zh || en) : en; };
+function fbText(fb) { if (!fb) return ""; return lang === "zh" ? (fb.textZh || fb.text || fb.textEn || "") : (fb.textEn || fb.textZh || fb.text || ""); }
+function dateLabel(s, long) {
+  const d = parse(s);
+  if (lang === "zh") return `${d.getMonth() + 1} 月 ${d.getDate()} 日` + (long ? ` 週${T.zh.wd[(d.getDay() + 6) % 7]}` : "");
+  return d.toLocaleDateString("en-US", long ? { weekday: "short", month: "short", day: "numeric" } : { month: "short", day: "numeric" });
+}
+
+function renderAll() { applyStatic(); renderHome(); renderDays(); renderPlan(); renderProgress(); renderMe(); if (view === "log") fillForm(); }
+
+/* ----- home ----- */
+function renderHome() {
+  const today = ymd(new Date()), d = dayOf(today), p = data.program || {};
+  $("hDate").textContent = dateLabel(today, true);
+  $("hHello").textContent = t().hi + (data.student.name || "");
+  const showD = p.showDate ? parse(p.showDate) : null;
+  $("hCount").hidden = !showD;
+  if (showD) {
+    const n = Math.max(0, Math.ceil((showD - parse(today)) / 864e5));
+    $("hDays").textContent = n;
+    $("hShow").textContent = `${t().daysU} · ${L(p, "show")} ${p.showDate.replace(/-/g, "/")}`.replace(/^ · /, "");
+    $("hStage").textContent = L(p, "stage");
+  }
+  $("hWd").textContent = lang === "zh" ? "週" + T.zh.wd[d - 1] : new Date().toLocaleDateString("en-US", { weekday: "long" });
+  const ex = exFor(d), done = data.checkins.find(c => c.date === today);
+  $("hTitle").textContent = ex.length ? L(dayRow(d), "title") : t().rest;
+  $("hSub").textContent = daySub(d);
+  const go = $("hGo");
+  go.textContent = done ? t().logged : ex.length ? t().startTraining : t().logToday;
+  go.className = done ? "btn ghost" : "btn acc";
+  go.onclick = () => { if (done || !ex.length) goLog(); else { viewDay = d; renderDays(); renderPlan(); show("plan"); } };
+
+  const ws = weekStart(), wk = data.checkins.filter(c => c.date >= ws && c.date <= today);
+  const doneN = wk.filter(c => c.status === "done" || c.status === "partial").length, plan = trainingDays().length || 1;
+  const ring = $("hRing"); ring.textContent = ""; const C = 2 * Math.PI * 32;
+  ring.append(sv("circle", { cx: 40, cy: 40, r: 32, fill: "none", stroke: "var(--c2)", "stroke-width": 9 }));
+  ring.append(sv("circle", { cx: 40, cy: 40, r: 32, fill: "none", stroke: "var(--ac)", "stroke-width": 9, "stroke-linecap": "round", "stroke-dasharray": `${Math.min(1, doneN / plan) * C} ${C}`, transform: "rotate(-90 40 40)" }));
+  const tx = sv("text", { x: 40, y: 46, "text-anchor": "middle", "font-size": 17, "font-weight": 600, fill: "var(--tx)" }); tx.textContent = `${doneN}/${plan}`; ring.append(tx);
+
+  const a = avg7(data.checkins, today);
+  $("hAvg").textContent = ""; $("hAvg").append(fmt(a)); if (a != null) $("hAvg").append(el("span", "kg", "unit"));
+  const sp = $("hSpark"); sp.textContent = "";
+  const pts = data.checkins.filter(c => c.weight != null).slice(0, 14).reverse();
+  if (pts.length > 1) {
+    const ws2 = pts.map(p => p.weight), lo = Math.min(...ws2) - .2, hi = Math.max(...ws2) + .2;
+    const xy = (i, w) => `${(i / (pts.length - 1) * 100).toFixed(1)},${(3 + (hi - w) / (hi - lo) * 28).toFixed(1)}`;
+    sp.append(sv("polyline", { points: pts.map((p, i) => xy(i, p.weight)).join(" "), fill: "none", stroke: "var(--mu)", "stroke-width": 1.2, opacity: .55, "vector-effect": "non-scaling-stroke" }));
+    sp.append(sv("polyline", { points: pts.map((p, i) => xy(i, avg7(pts, p.date))).join(" "), fill: "none", stroke: "var(--ac)", "stroke-width": 2.4, "stroke-linecap": "round", "vector-effect": "non-scaling-stroke" }));
+  }
+  $("hFbText").textContent = fbText(data.feedback) || t().noFb;
+  $("hFb").onclick = () => show("progress");
+}
+
+/* ----- program ----- */
+function renderDays() {
+  const box = $("days"); box.textContent = "";
+  const today = dayOf(ymd(new Date()));
+  t().wd.forEach((w, i) => {
+    const d = i + 1, b = el("button", w); b.type = "button";
+    b.setAttribute("aria-label", L(dayRow(d), "title") || w);
+    b.classList.toggle("on", d === viewDay); b.classList.toggle("today", d === today);
+    b.onclick = () => { viewDay = d; renderDays(); renderPlan(); };
+    box.appendChild(b);
+  });
+}
+const PLAY = '<svg width="16" height="16" viewBox="0 0 16 16"><path d="M5 3l8 5-8 5z" fill="currentColor"/></svg>';
+const CHEV = '<svg class="chev" width="14" height="14" viewBox="0 0 14 14"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+function renderPlan() {
+  const d = dayRow(viewDay), ex = exFor(viewDay);
+  $("pTitle").textContent = L(d, "title") || t().rest;
+  $("pSub").textContent = daySub(viewDay);
+  $("pIntro").textContent = L(d, "intro"); $("pIntro").hidden = !L(d, "intro");
+  const list = $("pList"); list.textContent = "";
+  ex.forEach((x, i) => {
+    const id = `${viewDay}-${x.order}`, open = openEx.has(id);
+    const card = el("article", null, "ex" + (open ? " open" : ""));
+    const head = el("div", null, "exh");
+    const url = safeUrl(x.video);
+    const tile = el(url ? "a" : "span", null, "tile" + (i === 0 ? " acc" : "") + (url ? "" : " off"));
+    tile.innerHTML = PLAY;
+    if (url) { tile.href = url; tile.target = "_blank"; tile.rel = "noopener"; tile.setAttribute("aria-label", t().demoVid + " · " + L(x, "name")); }
+    const btn = el("button", null, "exb"); btn.type = "button"; btn.setAttribute("aria-expanded", open);
+    const txt = el("div"); txt.append(el("div", L(x, "name"), "n"), el("div", L(x, "sets"), "s"));
+    btn.append(txt); btn.insertAdjacentHTML("beforeend", CHEV);
+    head.append(tile, btn); card.append(head);
+    const body = el("div", null, "exd"); body.hidden = !open;
+    [["why", "why"], ["how", "how"], ["prog", "progress"]].forEach(([lab, f]) => {
+      const v = L(x, f); if (!v) return;
+      const s = el("div", null, "sec"); s.append(el("div", t()[lab], "k"), el("p", v)); body.append(s);
+    });
+    card.append(body);
+    btn.onclick = () => { if (openEx.has(id)) openEx.delete(id); else openEx.add(id); renderPlan(); };
+    list.appendChild(card);
+  });
+  const note = L(d, "note"); $("pNote").hidden = !note; $("pNote").textContent = note;
+  const p = data.program || {}, vids = data.videos || [];
+  $("pPosing").hidden = !(String(d.posing) === "true" && (L(p, "posing") || vids.length));
+  $("pPosingText").textContent = L(p, "posing");
+  const vb = $("pVids"); vb.textContent = ""; let sec = null;
+  vids.forEach(v => {
+    const url = safeUrl(v.url); if (!url) return;
+    if (v.section !== sec) { sec = v.section; const parts = String(sec).split(" · "); vb.append(el("h3", lang === "zh" ? parts.slice(0, 2).join(" · ") : [parts[0], parts.slice(2).join(" · ") || parts[1]].join(" · "))); }
+    const a = el("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.append(el("span", "▶ " + v.title), el("span", v.by)); vb.append(a);
+  });
+  $("pLog").hidden = viewDay !== dayOf(ymd(new Date()));
+  $("pLog").onclick = goLog;
+}
+
+/* ----- check-in ----- */
+function drawStatus() {
+  const box = $("status"); box.textContent = "";
+  ["done", "partial", "rest"].forEach(k => { const b = el("button", t().st[k]); b.type = "button"; b.classList.toggle("on", k === status); b.onclick = () => { status = k; drawStatus(); }; box.append(b); });
+  const f = $("fatigue"); f.textContent = "";
+  for (let i = 1; i <= 10; i++) { const b = el("button", String(i)); b.type = "button"; b.setAttribute("aria-label", "Fatigue " + i); b.classList.toggle("on", i === fatigue); b.onclick = () => { fatigue = i; drawStatus(); }; f.append(b); }
+}
+let formDate = null;
+function fillForm() {
+  if (!$("date").value) $("date").value = ymd(new Date());
+  const ds = $("date").value, d = dayOf(ds), e = data.checkins.find(x => x.date === ds) || null;
+  const fresh = formDate !== ds; formDate = ds;
+  $("lDate").textContent = dateLabel(ds, true);
+  const a = avg7(data.checkins, ds); $("lAvg").textContent = a == null ? "" : t().avgHint(fmt(a));
+  const ex = exFor(d);
+  if (fresh) {
+    $("weight").value = e?.weight ?? ""; $("runKm").value = e?.runKm ?? ""; $("runPace").value = e?.runPace ?? "";
+    $("sleep").value = e?.sleep ?? ""; $("cycle").value = e?.cycle ?? ""; $("notes").value = e?.notes ?? "";
+    status = e?.status || (ex.length ? "done" : "rest"); fatigue = e?.fatigue ?? null;
+  }
+  drawStatus(); fitAll();
+  const lifts = $("lifts"), keep = {};
+  lifts.querySelectorAll(".lift").forEach(r => keep[r.dataset.ex] = [r.querySelector(".kg").value, r.querySelector(".reps").value]);
+  lifts.textContent = "";
+  const keys = ex.filter(x => String(x.log) === "true").map(x => x.nameEn + " · " + x.nameZh);
+  $("liftCard").hidden = !keys.length;
+  keys.forEach(k => {
+    const prev = (e?.lifts || []).find(l => l.ex === k), last = lastLift(k, ds);
+    const r = el("div", null, "lift"); r.dataset.ex = k; r.append(el("span", liftName(k), "n"));
+    const kg = el("input", null, "box kg"); kg.type = "number"; kg.step = "0.5"; kg.inputMode = "decimal"; kg.placeholder = last ? String(last.kg ?? "kg") : "kg"; kg.setAttribute("aria-label", liftName(k) + " kg");
+    const rp = el("input", null, "box reps"); rp.type = "number"; rp.inputMode = "numeric"; rp.placeholder = last ? String(last.reps ?? "") : (lang === "zh" ? "下" : "reps"); rp.setAttribute("aria-label", liftName(k) + " reps");
+    const kept = !fresh && keep[k]; kg.value = kept ? kept[0] : (prev?.kg ?? ""); rp.value = kept ? kept[1] : (prev?.reps ?? "");
+    r.append(kg, el("span", "×", "mut"), rp); lifts.append(r);
+  });
+  $("runCard").hidden = !(ex.some(isRun) || e?.runKm);
+  $("saveBtn").textContent = e ? t().update : t().save;
+  if (fresh) $("toast").textContent = "";
+}
+function lastLift(k, before) { for (const c of data.checkins) { if (c.date >= before) continue; const l = c.lifts.find(x => x.ex === k); if (l) return l; } return null; }
+$("date").addEventListener("change", fillForm);
+const fit = i => { i.style.width = (Math.max(2, String(i.value || i.placeholder || "").length) + 0.2) + "ch"; };
+const fitAll = () => document.querySelectorAll(".winput,input.fin").forEach(fit);
+document.querySelectorAll(".winput,input.fin").forEach(i => i.addEventListener("input", () => fit(i)));
+const bump = dlt => { const w = num($("weight").value) ?? (data.checkins.find(c => c.weight != null)?.weight ?? 50); $("weight").value = (Math.round((w + dlt) * 10) / 10).toFixed(1); fit($("weight")); };
+$("wUp").onclick = () => bump(0.1); $("wDn").onclick = () => bump(-0.1);
+$("form").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const date = $("date").value;
+  const lifts = [...document.querySelectorAll("#lifts .lift")].map(r => ({ ex: r.dataset.ex, kg: num(r.querySelector(".kg").value), reps: num(r.querySelector(".reps").value) })).filter(l => l.kg != null || l.reps != null);
+  const checkin = { date, status, weight: num($("weight").value), fatigue, sleep: num($("sleep").value), cycle: num($("cycle").value), runKm: num($("runKm").value), runPace: $("runPace").value.trim(), lifts, notes: $("notes").value.trim() };
+  $("saveBtn").disabled = true; $("toast").textContent = t().saving;
+  try {
+    const r = await api("save", { checkin });
+    if (r.ok) {
+      data.checkins = data.checkins.filter(x => x.date !== date); data.checkins.push(checkin);
+      data.checkins.sort((a, b) => a.date < b.date ? 1 : -1);
+      $("toast").textContent = t().saved; $("saveBtn").textContent = t().update;
+      renderHome(); renderProgress();
+    } else if (["bad_token", "expired"].includes(r.error)) showGate(t().signInAgain);
+    else $("toast").textContent = t().saveFail;
+  } catch (e) { $("toast").textContent = t().offline; }
+  $("saveBtn").disabled = false;
+});
+
+/* ----- progress ----- */
+function renderProgress() {
+  const fb = data.feedback; $("gFb").hidden = !fbText(fb);
+  if (fb) { $("gFbWeek").textContent = t().fbWeek(dateLabel(fb.week)); $("gFbText").textContent = fbText(fb); }
+  const today = ymd(new Date()), ws = weekStart(), wk = data.checkins.filter(c => c.date >= ws && c.date <= today);
+  const fat = data.checkins.slice(0, 7).map(c => c.fatigue).filter(v => v != null);
+  const st = $("gStats"); st.textContent = "";
+  [[t().weekDone, `${wk.filter(c => c.status === "done" || c.status === "partial").length}/${trainingDays().length}`], [t().avg7, fmt(avg7(data.checkins, today))], [t().avgFat, fat.length ? fmt(fat.reduce((a, b) => a + b, 0) / fat.length) : "—"]]
+    .forEach(([l, v]) => { const c = el("div", null, "card"); c.style.padding = "12px 14px"; c.append(el("div", l, "lb"), el("div", v, "num")); c.lastChild.style.fontSize = "24px"; st.append(c); });
+  const rg = $("range"); rg.textContent = "";
+  t().ranges.forEach((r, i) => { const b = el("button", r); b.type = "button"; b.classList.toggle("on", i === range); b.onclick = () => { range = i; renderProgress(); }; rg.append(b); });
+  // lift progress: first vs latest within 28 days
+  const since = new Date(); since.setDate(since.getDate() - 28); const s28 = ymd(since);
+  const by = {};
+  data.checkins.filter(c => c.date >= s28).slice().reverse().forEach(c => c.lifts.forEach(l => { if (l.kg == null && l.reps == null) return; (by[l.ex] = by[l.ex] || []).push(l); }));
+  const box = $("gLifts"); box.textContent = "";
+  const keys = Object.keys(by).filter(k => by[k].length > 1).slice(0, 8);
+  $("gLiftCard").hidden = !keys.length;
+  const s = l => `${l.kg ?? "—"}×${l.reps ?? "—"}`;
+  keys.forEach(k => { const a = by[k][0], b = by[k].at(-1), r = el("div", null, "r"); const v = el("span"); v.append(el("span", s(a) + " → ", "mut"), el("span", s(b), "up")); r.append(el("span", liftName(k)), v); box.append(r); });
+  const rec = $("gRecent"); rec.textContent = "";
+  if (!data.checkins.length) rec.append(el("p", t().none, "mut sm"));
+  data.checkins.slice(0, 7).forEach(c => {
+    const r = el("div", null, "rec");
+    r.append(el("span", c.date.slice(5).replace("-", "/"), "up"));
+    r.append(el("span", [t().st[c.status] || "", c.runKm ? c.runKm + " km" : "", c.notes || ""].filter(Boolean).join(" · ")));
+    r.append(el("span", c.weight != null ? fmt(c.weight) + " kg" : "", "mut"));
+    rec.append(r);
+  });
+  drawChart();
+}
+function drawChart() {
+  const svg = $("chart"); if (!data || $("progress").hidden) return;
+  const W = svg.clientWidth || 320, H = 150, Lm = 30, ns = SVG;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.textContent = "";
+  const days = [14, 31, 3650][range], from = new Date(); from.setDate(from.getDate() - days + 1);
+  const all = data.checkins.filter(c => c.weight != null).slice().sort((a, b) => a.date < b.date ? -1 : 1);
+  const pts = all.filter(c => c.date >= ymd(from));
+  const label = (x, y, s, anchor = "start") => { const e = sv("text", { x, y, "font-size": 11, fill: "var(--mu)", "text-anchor": anchor }); e.textContent = s; svg.append(e); };
+  if (pts.length < 2) { label(W / 2, H / 2, t().needMore, "middle"); return; }
+  const t0 = parse(pts[0].date).getTime(), t1 = parse(pts.at(-1).date).getTime();
+  const ws = pts.map(p => p.weight), lo = Math.min(...ws) - .2, hi = Math.max(...ws) + .2;
+  const x = d => Lm + (parse(d).getTime() - t0) / ((t1 - t0) || 1) * (W - Lm - 8), y = w => 8 + (hi - w) / (hi - lo) * (H - 30);
+  svg.append(sv("line", { x1: Lm, x2: W, y1: H - 20, y2: H - 20, stroke: "var(--line)" }));
+  svg.append(sv("polyline", { points: pts.map(p => `${x(p.date).toFixed(1)},${y(p.weight).toFixed(1)}`).join(" "), fill: "none", stroke: "var(--mu)", "stroke-width": 1.2, opacity: .55, "stroke-linejoin": "round" }));
+  const av = pts.map(p => [x(p.date), y(avg7(all, p.date))]);
+  svg.append(sv("polyline", { points: av.map(([a, b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join(" "), fill: "none", stroke: "var(--ac)", "stroke-width": 2.6, "stroke-linecap": "round", "stroke-linejoin": "round" }));
+  svg.append(sv("circle", { cx: av.at(-1)[0], cy: av.at(-1)[1], r: 4, fill: "var(--ac)" }));
+  label(0, y(hi - .2) + 4, (hi - .2).toFixed(1)); label(0, y(lo + .2) + 4, (lo + .2).toFixed(1));
+  label(Lm, H - 4, pts[0].date.slice(5).replace("-", "/")); label(W, H - 4, pts.at(-1).date.slice(5).replace("-", "/"), "end");
+}
+new ResizeObserver(() => drawChart()).observe($("chart"));
+
+/* ----- me ----- */
+function renderMe() {
+  const n = data.student.name || "", p = data.program || {};
+  $("mAv").textContent = n.slice(0, 1).toUpperCase(); $("mName").textContent = n; $("mEmail").textContent = data.student.email || "";
+  $("mProg").textContent = L(p, "title"); $("mPhase").textContent = L(p, "phase");
+  const seg = (id, labels, cur, fn) => { const b = $(id); b.textContent = ""; labels.forEach((l, i) => { const x = el("button", l); x.type = "button"; x.classList.toggle("on", i === cur); x.onclick = () => fn(i); b.append(x); }); };
+  seg("mLang", t().langs, lang === "zh" ? 0 : 1, i => setLang(i ? "en" : "zh"));
+  seg("mTheme", t().themes, document.documentElement.dataset.theme === "dark" ? 0 : 1, i => setTheme(i ? "light" : "dark"));
+  $("signOut").hidden = DEMO;
+}
+$("signOut").onclick = () => {
+  try { sessionStorage.removeItem("idt"); } catch (e) {}
+  try { google.accounts.id.disableAutoSelect(); } catch (e) {}
+  token = null; data = null; showGate("");
+};
+
+/* ----- boot ----- */
+applyStatic();
+if (DEMO) { $("demoBar").hidden = false; load(); }
+else {
+  let saved = null; try { saved = sessionStorage.getItem("idt"); } catch (e) {}
+  const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.async = true;
+  s.onload = () => {
+    google.accounts.id.initialize({ client_id: CONFIG.GOOGLE_CLIENT_ID, callback: r => signedIn(r.credential), auto_select: true });
+    google.accounts.id.renderButton($("gsi"), { theme: document.documentElement.dataset.theme === "dark" ? "filled_black" : "outline", size: "large", shape: "pill", text: "signin_with" });
+    if (!saved) google.accounts.id.prompt();
+  };
+  document.head.appendChild(s);
+  if (saved) signedIn(saved);
+}
+}
+</script>
+</body>
+</html>

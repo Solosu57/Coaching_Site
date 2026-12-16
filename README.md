@@ -2,7 +2,7 @@
 
 整套系統由三個部分組成：
 
-- **網站**（`site` 資料夾）：放在你的網域，學員用 Google 帳號登入。介面是手機 app 風格，有首頁、課表、回報、進度、我的五個頁面，可以切換中／英文和深／淺色。字體（思源宋體＋Source Serif 4）放在 `site/fonts`，跟網站一起上傳，不依賴 Google Fonts。
+- **網站**（`docs` 資料夾）：放在你的網域，學員用 Google 帳號登入。介面是手機 app 風格，有首頁、課表、回報、進度、我的五個頁面，可以切換中／英文和深／淺色。字體（思源宋體＋Source Serif 4）放在 `docs/fonts`，跟網站一起上傳，不依賴 Google Fonts。
 - **Google 試算表**（`Coaching_System_Sheet.xlsx`）：放所有資料。你在這裡改課表、寫週回饋，學員的回報也會寫進這裡。
 - **Apps Script**（`Code.gs`）：連接網站和試算表的後端，免費，跑在你的 Google 帳號底下。
 
@@ -46,23 +46,26 @@
 
 > 之後若修改 `Code.gs`：**部署 → 管理部署作業 → 編輯 → 版本選「新版本」→ 部署**。網址不會變。
 
-## 步驟 4：把網站放上你的網域（15 分鐘）
+## 步驟 4：網站上線（GitHub Pages，5 分鐘）
 
-1. 打開 `site/index.html`，找到最上面的設定，填入兩個值：
+網站放在 GitHub repo 的 `docs` 資料夾，用 GitHub Pages 免費上線。
+
+1. 打開 repo 的 **Settings → Pages**。
+2. Source 選 **Deploy from a branch**，分支選 `main`，資料夾選 `/docs`，按 Save。
+3. 約 1 分鐘後網站上線：`https://solosu57.github.io/Coaching_Site/`
+4. 在 GitHub 網頁打開 `docs/index.html`，按鉛筆圖示編輯最上面的設定，填入兩個值後按 Commit：
    ```js
    const CONFIG = {
      API_URL: "步驟 3 的 /exec 網址",
      GOOGLE_CLIENT_ID: "步驟 2 的用戶端 ID"
    };
    ```
-2. 到 [Cloudflare](https://dash.cloudflare.com/)（免費帳號即可）：**Workers 和 Pages → 建立 → Pages → 上傳資產**，把整個 `site` 資料夾拖進去（`fonts` 資料夾也要一起，不然字體會變成系統預設字）。
-3. 部署完會拿到一個 `xxx.pages.dev` 網址，先打開確認能看到登入畫面。
-4. 在該專案選 **自訂網域**，輸入例如 `train.你的網域.com`
-   - 網域本來就在 Cloudflare：會自動設定好
-   - 網域在別家（GoDaddy 等）：依畫面指示，到網域商後台加一筆 CNAME，指向 `xxx.pages.dev`
-5. 回到步驟 2 的憑證，確認兩個網址都在「已授權的 JavaScript 來源」裡。
+5. 回到步驟 2 的憑證，在「已授權的 JavaScript 來源」加入 `https://solosu57.github.io`（只要網域，不含後面的路徑）。
 
-> `site/demo.json` 只在 `API_URL` 空白時用來預覽，可以留著，也可以刪掉。
+**接自己的網域（選做）：** Settings → Pages → Custom domain 填例如 `train.你的網域.com`，再到網域商後台加一筆 CNAME，指向 `solosu57.github.io`。生效後勾選 Enforce HTTPS，並把這個網域也加進「已授權的 JavaScript 來源」。
+
+> 免費版 GitHub Pages 需要 repo 設成 Public。repo 裡只有網站程式和設定教學，學員資料都在你的 Google 試算表，不在 GitHub。
+> `docs/demo.json` 只在 `API_URL` 空白時用來預覽。
 
 ## 步驟 5：測試
 

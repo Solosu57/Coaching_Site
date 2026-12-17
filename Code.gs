@@ -10,7 +10,11 @@
  * 只有 Students 分頁裡 active = TRUE 的 email 可以使用，
  * 每個人只會拿到、也只能寫入自己的資料。
  */
-const CLIENT_ID = 'PASTE_YOUR_CLIENT_ID.apps.googleusercontent.com';
+/** 試算表 ID：網址 /spreadsheets/d/ 和 /edit 中間那一段。 */
+const SHEET_ID = '1Vtc-u3EAwPI77TxvC_lahvdryRIa03bDVgbWIjvIZEs';
+function ss_() { return SpreadsheetApp.openById(SHEET_ID); }
+
+const CLIENT_ID = '154166892882-v9e9pc30e1jv24b5fc1vacc4nes31401.apps.googleusercontent.com';
 const TZ = 'Asia/Taipei';
 
 function doPost(e) {
@@ -49,7 +53,7 @@ function verifyToken_(token) {
 
 /** 讀一個分頁，回傳物件陣列（第一列是欄位名稱）。 */
 function table_(name) {
-  const sh = SpreadsheetApp.getActive().getSheetByName(name);
+  const sh = ss_().getSheetByName(name);
   if (!sh) throw new Error('missing_sheet_' + name);
   const values = sh.getDataRange().getValues();
   const head = values.shift().map(String);

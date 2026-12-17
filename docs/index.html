@@ -170,6 +170,7 @@ svg.chart{display:block;width:100%;height:150px;margin-top:10px}
     <h1 data-t="gateTitle"></h1>
     <p class="mut" data-t="gateSub"></p>
     <div id="gsi"></div>
+    <div id="inapp" hidden style="margin-top:22px"><p class="sm" style="line-height:1.7" data-t="inapp"></p><button class="btn acc" id="copyLink" type="button" style="max-width:260px;margin:12px auto 0" data-t="copyLink"></button></div>
     <p class="mut sm" id="gateMsg" role="status"></p>
     <div style="margin-top:18px"><button class="ic" data-act="lang" style="width:auto;padding:0 16px;border-radius:99px"></button></div>
   </section>
@@ -295,6 +296,7 @@ const CONFIG = {
 {
 const T = {
   zh: {
+    inapp: "LINE、Instagram、Facebook 裡的瀏覽器不能用 Google 登入。請點右上角「⋯」選「用瀏覽器開啟」，或複製網址貼到 Safari／Chrome。", copyLink: "複製網址", copied: "已複製，貼到 Safari 或 Chrome 打開",
     gateTitle: "你的訓練計畫", gateSub: "用 Google 帳號登入，查看課表和每日回報", loading: "載入中…",
     notEnrolled: "這個帳號還沒加入，請聯絡教練。", signInAgain: "請重新登入。", offline: "無法連線，請稍後再試。", error: "發生錯誤，請稍後再試。",
     demo: "範例資料預覽，尚未連接試算表",
@@ -313,6 +315,7 @@ const T = {
     langs: ["中文", "English"], themes: ["深色", "淺色"], signOut: "登出", wd: ["一", "二", "三", "四", "五", "六", "日"]
   },
   en: {
+    inapp: "Google sign-in doesn't work inside the LINE, Instagram or Facebook browser. Tap ⋯ and choose Open in browser, or copy the link into Safari or Chrome.", copyLink: "Copy link", copied: "Copied. Paste it into Safari or Chrome",
     gateTitle: "Your training plan", gateSub: "Sign in with Google to see your program and daily check-ins", loading: "Loading…",
     notEnrolled: "This Google account isn't enrolled yet. Please contact your coach.", signInAgain: "Please sign in again.", offline: "Couldn't connect. Please try again.", error: "Something went wrong. Please try again.",
     demo: "Preview with sample data · not connected to the sheet yet",
@@ -685,7 +688,22 @@ $("signOut").onclick = () => {
 
 /* ----- boot ----- */
 applyStatic();
+const UA = navigator.userAgent || "";
+const IN_LINE = /\bLine\//i.test(UA);
+const IN_APP = IN_LINE || /FBAN|FBAV|FB_IAB|Instagram|Messenger|Threads|MicroMessenger|; wv\)/i.test(UA);
 if (DEMO) { $("demoBar").hidden = false; load(); }
+else if (IN_LINE && !/openExternalBrowser=1/.test(location.search)) {
+  /* LINE：自動改用手機的預設瀏覽器打開 */
+  location.replace(location.origin + location.pathname + (location.search ? location.search + "&" : "?") + "openExternalBrowser=1" + location.hash);
+}
+else if (IN_APP) {
+  $("gsi").hidden = true; $("inapp").hidden = false;
+  $("copyLink").onclick = async () => {
+    const url = location.origin + location.pathname;
+    try { await navigator.clipboard.writeText(url); } catch (e) { window.prompt("", url); }
+    $("copyLink").textContent = t().copied;
+  };
+}
 else {
   let saved = null; try { saved = sessionStorage.getItem("idt"); } catch (e) {}
   const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.async = true;

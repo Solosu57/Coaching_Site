@@ -17,6 +17,29 @@ function ss_() { return SpreadsheetApp.openById(SHEET_ID); }
 const CLIENT_ID = '154166892882-v9e9pc30e1jv24b5fc1vacc4nes31401.apps.googleusercontent.com';
 const TZ = 'Asia/Taipei';
 
+/* ===== 試算表的中文分頁名稱與欄位名稱（程式內部用英文代號） ===== */
+const SCHEMA = {
+  Students: ['學員名單', { email: 'Google 帳號', name: '名字', programId: '課表代號', active: '啟用', startDate: '開始日期', notes: '備註' }],
+  Programs: ['課表設定', { programId: '課表代號', titleZh: '課表名稱', titleEn: '課表名稱（英）', showDate: '比賽日期', showZh: '比賽名稱', showEn: '比賽名稱（英）', stageZh: '首頁階段', stageEn: '首頁階段（英）', phaseZh: '階段說明', phaseEn: '階段說明（英）', posingZh: 'Posing 說明', posingEn: 'Posing 說明（英）' }],
+  Days: ['每日安排', { programId: '課表代號', day: '星期幾', titleZh: '標題', titleEn: '標題（英）', introZh: '說明', introEn: '說明（英）', noteZh: '提醒', noteEn: '提醒（英）', posing: '練 Posing' }],
+  Exercises: ['動作', { programId: '課表代號', day: '星期幾', order: '順序', nameZh: '動作名稱', nameEn: '動作名稱（英）', setsZh: '組數次數', setsEn: '組數次數（英）', whyZh: '為什麼', whyEn: '為什麼（英）', howZh: '怎麼做', howEn: '怎麼做（英）', progressZh: '進步目標', progressEn: '進步目標（英）', video: '示範影片', log: '要回報重量' }],
+  Videos: ['Posing 影片', { programId: '課表代號', section: '分類', title: '影片標題', by: '作者', url: '連結' }],
+  Checkins: ['每日回報', { email: '學員帳號', date: '日期', status: '完成狀況', weight: '體重 kg', fatigue: '疲勞 1-10', sleep: '睡眠小時', cycle: '生理期第幾天', runKm: '跑步 km', runPace: '配速', liftsText: '動作紀錄', lifts: '動作紀錄（系統用，勿改）', notes: '心得', savedAt: '送出時間' }],
+  Feedback: ['每週回饋', { email: '學員帳號', week: '該週週一', textZh: '回饋內容', textEn: '回饋內容（英）', publish: '給學員看' }]
+};
+const STATUS_ZH = { done: '完成', partial: '部分完成', rest: '休息' };
+
+function sheet_(key) {
+  const ss = ss_();
+  return ss.getSheetByName(SCHEMA[key][0]) || ss.getSheetByName(key);
+}
+/** 欄位名稱（中文或英文）→ 程式代號 */
+function keyOf_(key, header) {
+  const map = SCHEMA[key][1];
+  for (const k in map) if (map[k] === header) return k;
+  return header;
+}
+
 function doPost(e) {
   let out;
   try {
@@ -53,10 +76,10 @@ function verifyToken_(token) {
 
 /** 讀一個分頁，回傳物件陣列（第一列是欄位名稱）。 */
 function table_(name) {
-  const sh = ss_().getSheetByName(name);
+  const sh = sheet_(name);
   if (!sh) throw new Error('missing_sheet_' + name);
   const values = sh.getDataRange().getValues();
-  const head = values.shift().map(String);
+  const head = values.shift().map(h => keyOf_(name, String(h).trim()));
   const rows = values
     .map((r, i) => { const o = { _row: i + 2 }; head.forEach((k, j) => { if (k) o[k] = clean_(r[j]); }); return o; })
     .filter(o => head.some(k => k && o[k] !== ''));
@@ -86,7 +109,12 @@ function bootstrap_(student) {
   const videos = table_('Videos').rows.filter(v => String(v.programId) === pid).map(strip_);
   const checkins = table_('Checkins').rows
     .filter(c => String(c.email).trim().toLowerCase() === email)
-    .map(c => { const o = strip_(c); delete o.email; delete o.savedAt; try { o.lifts = o.lifts ? JSON.parse(o.lifts) : []; } catch (e) { o.lifts = []; } return o; })
+    .map(c => {
+      const o = strip_(c); delete o.email; delete o.savedAt; delete o.liftsText;
+      for (const k in STATUS_ZH) if (o.status === STATUS_ZH[k]) o.status = k;
+      try { o.lifts = o.lifts ? JSON.parse(o.lifts) : []; } catch (e) { o.lifts = []; }
+      return o;
+    })
     .sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 120);
   const fb = table_('Feedback').rows
     .filter(f => String(f.email).trim().toLowerCase() === email && truthy_(f.publish))
@@ -112,8 +140,10 @@ function saveCheckin_(student, c) {
   const email = String(student.email).trim().toLowerCase();
   const lifts = Array.isArray(c.lifts) ? c.lifts.slice(0, 12).map(l => ({ ex: text_(l.ex, 80), kg: num_(l.kg, 0, 400), reps: num_(l.reps, 0, 100) })) : [];
   const status = ['done', 'partial', 'rest'].indexOf(c.status) >= 0 ? c.status : '';
+  const liftsText = lifts.filter(l => l.kg !== '' || l.reps !== '')
+    .map(l => (String(l.ex).split(' · ')[1] || l.ex) + ' ' + (l.kg === '' ? '—' : l.kg + 'kg') + '×' + (l.reps === '' ? '—' : l.reps)).join('；');
   const record = {
-    email, date, status,
+    email, date, status: STATUS_ZH[status] || '', liftsText,
     weight: num_(c.weight, 25, 200), fatigue: num_(c.fatigue, 1, 10), sleep: num_(c.sleep, 0, 16),
     cycle: num_(c.cycle, 1, 60), runKm: num_(c.runKm, 0, 60), runPace: text_(c.runPace, 12),
     lifts: JSON.stringify(lifts), notes: text_(c.notes, 1500),

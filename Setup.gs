@@ -10,20 +10,21 @@ function setupSheets() {
   const boolCols = ['active', 'posing', 'log', 'publish'];
   Object.keys(D).forEach(function (name) {
     const t = D[name];
-    let sh = ss.getSheetByName(name);
+    if (name === 'Checkins' && t.h.indexOf('liftsText') < 0) t.h.splice(t.h.indexOf('lifts'), 0, 'liftsText');
+    let sh = sheet_(name);
     if (sh && sh.getLastRow() > 1) return;           // 已有資料，略過
-    if (!sh) sh = ss.insertSheet(name);
+    if (!sh) sh = ss.insertSheet(SCHEMA[name][0]);
     sh.clear();
     const w = t.h.length;
-    sh.getRange(1, 1, 1, w).setValues([t.h]).setFontWeight('bold').setBackground('#E8D9C1').setFontColor('#3A2F22');
+    sh.getRange(1, 1, 1, w).setValues([t.h.map(function (k) { return SCHEMA[name][1][k] || k; })]).setFontWeight('bold').setBackground('#E8D9C1').setFontColor('#3A2F22');
     sh.setFrozenRows(1);
     t.h.forEach(function (h, i) {
       const col = sh.getRange(2, i + 1, Math.max(sh.getMaxRows() - 1, 1), 1);
       if (textCols.indexOf(h) >= 0) col.setNumberFormat('@');
-      if (boolCols.indexOf(h) >= 0) col.setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['TRUE', 'FALSE']).build());
+      if (boolCols.indexOf(h) >= 0) col.insertCheckboxes();
     });
     if (t.rows.length) {
-      const vals = t.rows.map(function (r) { return r.map(function (v) { return v === true ? 'TRUE' : v === false ? 'FALSE' : v; }); });
+      const vals = t.rows.map(function (r) { return r.map(function (v) { return v === 'TRUE' ? true : v === 'FALSE' ? false : v; }); });
       sh.getRange(2, 1, vals.length, w).setValues(vals);
     }
     if (t.note) sh.getRange(1, w + 2).setValue(t.note).setFontStyle('italic').setFontColor('#8A6A3E');
@@ -42,4 +43,57 @@ function DATA_() {
 function authorizeAll() {
   UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=test', { muteHttpExceptions: true });
   return ss_().getName();
+}
+
+/**
+ * 一次性：把已經建好的英文試算表改成中文（分頁名稱、欄位名稱、說明、勾選框），
+ * 並刪掉「系統測試」那筆回報。資料內容不動。
+ */
+function toChinese() {
+  const NOTES = {
+    Students: '學員名單。「Google 帳號」填學員登入用的 Gmail；取消勾選「啟用」就停用。',
+    Programs: '課表設定。比賽日期格式 yyyy-mm-dd；「首頁階段」是首頁倒數卡片右邊的短字。多位學員可以共用同一個課表代號。',
+    Days: '星期幾：1 = 週一 … 7 = 週日。勾選「練 Posing」那天會顯示 posing 練習。',
+    Exercises: '每列一個動作，改完學員重新整理網頁就看到。勾選「要回報重量」的動作會出現在回報表。',
+    Videos: 'Posing 示範影片。',
+    Checkins: '學員回報會自動寫進這裡。請不要改第一列的欄位名稱。',
+    Feedback: '每週回饋：「該週週一」填 yyyy-mm-dd；中文和英文各寫一份，勾選「給學員看」學員才看得到。'
+  };
+  const BOOL = ['active', 'posing', 'log', 'publish'];
+  Object.keys(SCHEMA).forEach(function (key) {
+    const sh = sheet_(key);
+    if (!sh) return;
+    sh.setName(SCHEMA[key][0]);
+    const lastCol = sh.getLastColumn();
+    let head = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(function (h) { return keyOf_(key, String(h).trim()); });
+    let w = head.indexOf('');
+    if (w < 0) w = head.length;
+    head = head.slice(0, w);
+    if (key === 'Checkins' && head.indexOf('liftsText') < 0) {
+      const at = head.indexOf('lifts') + 1;
+      sh.insertColumnBefore(at);
+      head.splice(at - 1, 0, 'liftsText');
+      w++;
+    }
+    sh.getRange(1, 1, 1, w).setValues([head.map(function (k) { return SCHEMA[key][1][k] || k; })])
+      .setFontWeight('bold').setBackground('#E8D9C1').setFontColor('#3A2F22');
+    sh.getRange(1, w + 1, 1, Math.max(sh.getLastColumn() - w, 1)).clearContent();
+    sh.getRange(1, w + 2).setValue(NOTES[key]).setFontStyle('italic').setFontColor('#8A6A3E');
+    head.forEach(function (k, i) {
+      if (BOOL.indexOf(k) < 0) return;
+      const n = Math.max(sh.getLastRow() - 1, 1);
+      const r = sh.getRange(2, i + 1, n, 1);
+      const vals = r.getValues().map(function (x) { return [x[0] === true || String(x[0]).toUpperCase() === 'TRUE']; });
+      r.clearDataValidations(); r.setNumberFormat('General'); r.setValues(vals); r.insertCheckboxes();
+    });
+  });
+  const ck = sheet_('Checkins');
+  const ckHead = ck.getRange(1, 1, 1, ck.getLastColumn()).getValues()[0];
+  const jsonCol = ckHead.indexOf(SCHEMA.Checkins[1].lifts) + 1;
+  if (jsonCol > 0) ck.hideColumns(jsonCol);
+  const data = ck.getDataRange().getDisplayValues();
+  for (let i = data.length - 1; i >= 1; i--) {
+    if (data[i].join('|').indexOf('系統測試') >= 0) ck.deleteRow(i + 1);
+  }
+  return 'done';
 }

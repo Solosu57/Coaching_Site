@@ -101,6 +101,10 @@ h1{font-size:26px}h2{font-size:17px}
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
 .days button{border:0;border-radius:13px;background:var(--c1);color:var(--mu);padding:9px 0;font-size:14px;position:relative}
 .days button.on{background:var(--ac);color:var(--ai);font-weight:600}
+.days button.done:not(.on)::before{content:"✓";position:absolute;top:1px;right:5px;font-size:10px;color:var(--ac)}
+.days.form{margin-top:0}
+.days.form button{background:var(--c2)}
+.swapnote{font-size:13px;color:var(--ac);margin-top:8px}
 .days button.today:not(.on)::after{content:"";position:absolute;left:50%;bottom:4px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--ac)}
 .dtitle{font-size:24px;font-weight:600;margin-top:16px;line-height:1.3}
 .lead{font-size:14px;line-height:1.75;color:var(--mu);margin-top:8px}
@@ -245,6 +249,7 @@ svg.chart{display:block;width:100%;height:150px;margin-top:10px}
           <div class="step"><button type="button" id="wUp" aria-label="+0.1">+</button><button type="button" id="wDn" aria-label="−0.1">−</button></div>
         </div>
       </div>
+      <div class="card"><div class="lb" data-t="whichDay"></div><div class="days form" id="planDays"></div><div class="swapnote" id="swapNote" hidden></div></div>
       <div class="card"><div class="lb" data-t="session"></div><div class="seg" id="status"></div></div>
       <div class="card" id="liftCard"><div class="lb" data-t="lifts"></div><div id="lifts"></div></div>
       <div class="card" id="runCard"><div class="lb" data-t="run"></div>
@@ -321,6 +326,7 @@ const T = {
     startTraining: "開始訓練", logged: "今天已回報", rest: "好好休息", restSub: "今天是休息日", noFb: "教練的回饋會出現在這裡。",
     exercises: n => `${n} 個動作`, home: "首頁", program: "課表", progress: "進度", me: "我的",
     why: "為什麼", how: "怎麼做", prog: "進步目標", demoVid: "看示範", posing: "Posing 練習 · 15 分鐘", posingVids: "示範影片", logToday: "回報今天",
+    whichDay: "今天做的是哪一天的課", swapped: w => `對調：今天做週${w}的課，教練會在試算表看到`, swapHome: w => `對調 · 週${w}的課`, swapTag: w => `做週${w}的課`,
     checkin: "今日回報", weight: "早上空腹體重", avgHint: v => `7 天平均 ${v} kg`, session: "今天的訓練",
     st: { done: "完成", partial: "部分完成", rest: "休息" },
     lifts: "主要動作 · 最好的一組（kg × 下）", run: "跑步 · 距離與配速", fatigue: "疲勞程度（1 很有精神，10 很累）",
@@ -340,6 +346,7 @@ const T = {
     startTraining: "Start training", logged: "Logged today", rest: "Rest well", restSub: "Today is a rest day", noFb: "Your coach's feedback will show up here.",
     exercises: n => `${n} exercise${n === 1 ? "" : "s"}`, home: "Home", program: "Program", progress: "Progress", me: "Me",
     why: "WHY", how: "HOW", prog: "PROGRESS", demoVid: "Watch", posing: "Posing practice · 15 min", posingVids: "Demo videos", logToday: "Log today",
+    whichDay: "Which day's session are you doing?", swapped: w => `Swapped: doing ${w}'s session today. Your coach will see this.`, swapHome: w => `Swapped · ${w}'s session`, swapTag: w => `${w}'s session`,
     checkin: "Check-in", weight: "Morning weight, fasted", avgHint: v => `7-day average ${v} kg`, session: "Today's session",
     st: { done: "Done", partial: "Partial", rest: "Rest" },
     lifts: "Key lifts · best set (kg × reps)", run: "Run · distance and pace", fatigue: "Fatigue (1 = fresh, 10 = exhausted)",
@@ -348,7 +355,7 @@ const T = {
     trend: "Weight trend", trendKey: "Thin line: daily   Thick line: 7-day average", ranges: ["2 wk", "1 mo", "All"], needMore: "Log a few days to see your trend",
     avgFat: "Avg fatigue", liftProg: "Lift progress · 4 weeks", recent: "Recent check-ins", none: "No check-ins yet",
     fbWeek: w => `From your coach · week of ${w}`, myProgram: "My program", language: "Language", theme: "Appearance",
-    langs: ["中文", "English"], themes: ["Dark", "Light"], signOut: "Sign out", wd: ["M", "T", "W", "T", "F", "S", "S"]
+    langs: ["中文", "English"], themes: ["Dark", "Light"], signOut: "Sign out", wd: ["M", "T", "W", "T", "F", "S", "S"], wdLong: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
   }
 };
 
@@ -365,6 +372,15 @@ const safeUrl = u => /^https:\/\//.test(String(u || "")) ? u : null;
 const SVG = "http://www.w3.org/2000/svg";
 const sv = (tag, attrs) => { const e = document.createElementNS(SVG, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
 const isRun = x => /run/i.test(x.nameEn || "");
+/* 對調：存在「心得」開頭，例如「【做週日的課】」，教練在試算表直接看得到 */
+const WDZ = ["一", "二", "三", "四", "五", "六", "日"];
+const SWAP_RE = /^【做週([一二三四五六日])的課】\s*/;
+function readSwap(c) {
+  const m = SWAP_RE.exec(c.notes || "");
+  const pd = m ? WDZ.indexOf(m[1]) + 1 : dayOf(c.date);
+  return Object.assign(c, { planDay: pd, notes: m ? (c.notes || "").replace(SWAP_RE, "") : (c.notes || "") });
+}
+const wdName = d => lang === "zh" ? WDZ[d - 1] : T.en.wdLong[d - 1];
 
 let prefs = {}; try { prefs = JSON.parse(localStorage.getItem("prefs") || "{}"); } catch (e) {}
 let lang = prefs.lang === "en" ? "en" : "zh";
@@ -372,7 +388,7 @@ const t = () => T[lang];
 const L = (o, base) => o ? (o[base + (lang === "zh" ? "Zh" : "En")] || o[base + (lang === "zh" ? "En" : "Zh")] || "") : "";
 const savePrefs = () => { try { localStorage.setItem("prefs", JSON.stringify(prefs)); } catch (e) {} };
 
-let token = null, data = null, view = "home", viewDay = dayOf(ymd(new Date())), status = "done", fatigue = null, range = 0;
+let token = null, data = null, view = "home", viewDay = dayOf(ymd(new Date())), status = "done", fatigue = null, range = 0, planDay = null, presetDay = null;
 const openEx = new Set();
 
 /* ----- api ----- */
@@ -418,7 +434,7 @@ async function load() {
       return;
     }
     data = res;
-    data.checkins = (data.checkins || []).map(c => Object.assign({}, c, { weight: num(c.weight), fatigue: num(c.fatigue), sleep: num(c.sleep), cycle: num(c.cycle), runKm: num(c.runKm), lifts: Array.isArray(c.lifts) ? c.lifts : [] }))
+    data.checkins = (data.checkins || []).map(c => Object.assign({}, c, { weight: num(c.weight), fatigue: num(c.fatigue), sleep: num(c.sleep), cycle: num(c.cycle), runKm: num(c.runKm), lifts: Array.isArray(c.lifts) ? c.lifts : [] })).map(readSwap)
       .sort((a, b) => a.date < b.date ? 1 : -1);
     $("gate").hidden = true;
     $("date").value = ymd(new Date());
@@ -440,10 +456,10 @@ function show(v) {
   history.replaceState(null, "", v === "home" ? location.pathname : "#" + v);
   window.scrollTo(0, 0);
 }
-document.querySelectorAll(".nav button").forEach(b => b.onclick = () => { if (b.dataset.v === "log") $("date").value = ymd(new Date()); show(b.dataset.v); });
+document.querySelectorAll(".nav button").forEach(b => b.onclick = () => { if (b.dataset.v === "log") { $("date").value = ymd(new Date()); presetDay = todayPlan(); formDate = null; } show(b.dataset.v); });
 $("back").onclick = () => show(prevView || "home");
 let prevView = "home";
-const goLog = () => { prevView = view; $("date").value = ymd(new Date()); show("log"); };
+const goLog = pd => { prevView = view; $("date").value = ymd(new Date()); presetDay = pd || todayPlan(); formDate = null; show("log"); };
 
 /* ----- data helpers ----- */
 const dayRow = d => (data.days || []).find(x => Number(x.day) === d) || {};
@@ -462,6 +478,19 @@ function avg7(list, end) {
   return w.length ? w.reduce((a, b) => a + b, 0) / w.length : null;
 }
 const weekStart = () => { const m = new Date(); m.setDate(m.getDate() - ((m.getDay() + 6) % 7)); return ymd(m); };
+/* 本週已做過的課（依「做的是哪一天的課」） */
+const doneWeek = (exceptDate) => { const ws = weekStart(), s = new Set(); data.checkins.forEach(c => { if (c.date >= ws && c.date !== exceptDate && (c.status === "done" || c.status === "partial")) s.add(c.planDay); }); return s; };
+/* 今天該做哪天的課：如果今天的課這週已經提前做掉了，就換成被對調的那天 */
+function todayPlan() {
+  const today = ymd(new Date()), d = dayOf(today);
+  const logged = data.checkins.find(c => c.date === today);
+  if (logged) return logged.planDay;
+  const ws = weekStart(), done = doneWeek(today);
+  if (!done.has(d)) return d;
+  const moved = data.checkins.find(c => c.date >= ws && c.date < today && c.planDay === d && c.planDay !== dayOf(c.date));
+  if (moved) { const w = dayOf(moved.date); if (!done.has(w) && exFor(w).length) return w; }
+  return d;
+}
 const liftName = key => { const [en, zh] = String(key).split(" · "); return lang === "zh" ? (zh || en) : en; };
 function fbText(fb) { if (!fb) return ""; return lang === "zh" ? (fb.textZh || fb.text || fb.textEn || "") : (fb.textEn || fb.textZh || fb.text || ""); }
 function dateLabel(s, long) {
@@ -486,13 +515,13 @@ function renderHome() {
     $("hStage").textContent = L(p, "stage");
   }
   $("hWd").textContent = lang === "zh" ? "週" + T.zh.wd[d - 1] : new Date().toLocaleDateString("en-US", { weekday: "long" });
-  const ex = exFor(d), done = data.checkins.find(c => c.date === today);
-  $("hTitle").textContent = ex.length ? L(dayRow(d), "title") : t().rest;
-  $("hSub").textContent = daySub(d);
+  const pd = todayPlan(), ex = exFor(pd), done = data.checkins.find(c => c.date === today);
+  $("hTitle").textContent = ex.length ? L(dayRow(pd), "title") : t().rest;
+  $("hSub").textContent = (pd !== d ? t().swapHome(wdName(pd)) + " · " : "") + daySub(pd);
   const go = $("hGo");
   go.textContent = done ? t().logged : ex.length ? t().startTraining : t().logToday;
   go.className = done ? "btn ghost" : "btn acc";
-  go.onclick = () => { if (done || !ex.length) goLog(); else { viewDay = d; renderDays(); renderPlan(); show("plan"); } };
+  go.onclick = () => { if (done || !ex.length) goLog(pd); else { viewDay = pd; renderDays(); renderPlan(); show("plan"); } };
 
   const ws = weekStart(), wk = data.checkins.filter(c => c.date >= ws && c.date <= today);
   const doneN = wk.filter(c => c.status === "done" || c.status === "partial").length, plan = trainingDays().length || 1;
@@ -566,8 +595,9 @@ function renderPlan() {
     if (v.section !== sec) { sec = v.section; const parts = String(sec).split(" · "); vb.append(el("h3", lang === "zh" ? parts.slice(0, 2).join(" · ") : [parts[0], parts.slice(2).join(" · ") || parts[1]].join(" · "))); }
     const a = el("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.append(el("span", "▶ " + v.title), el("span", v.by)); vb.append(a);
   });
-  $("pLog").hidden = viewDay !== dayOf(ymd(new Date()));
-  $("pLog").onclick = goLog;
+  $("pLog").hidden = !ex.length && viewDay !== dayOf(ymd(new Date()));
+  $("pLog").textContent = viewDay === todayPlan() ? t().logToday : (lang === "zh" ? `今天改做週${wdName(viewDay)}的課` : `Do ${wdName(viewDay)}'s session today`);
+  $("pLog").onclick = () => goLog(viewDay);
 }
 
 /* ----- check-in ----- */
@@ -578,10 +608,26 @@ function drawStatus() {
   for (let i = 1; i <= 10; i++) { const b = el("button", String(i)); b.type = "button"; b.setAttribute("aria-label", "Fatigue " + i); b.classList.toggle("on", i === fatigue); b.onclick = () => { fatigue = i; drawStatus(); }; f.append(b); }
 }
 let formDate = null;
+function drawPlanDays(ds) {
+  const box = $("planDays"); box.textContent = "";
+  const own = dayOf(ds), done = doneWeek(ds);
+  t().wd.forEach((w, i) => {
+    const k = i + 1, b = el("button", w); b.type = "button";
+    b.setAttribute("aria-label", L(dayRow(k), "title") || w);
+    b.classList.toggle("on", k === planDay); b.classList.toggle("today", k === own); b.classList.toggle("done", done.has(k));
+    b.onclick = () => { if (planDay === k) return; planDay = k; const st = exFor(k).length ? "done" : "rest"; status = st; fillForm(); };
+    box.append(b);
+  });
+  $("swapNote").hidden = planDay === own;
+  $("swapNote").textContent = planDay === own ? "" : t().swapped(wdName(planDay));
+}
 function fillForm() {
   if (!$("date").value) $("date").value = ymd(new Date());
-  const ds = $("date").value, d = dayOf(ds), e = data.checkins.find(x => x.date === ds) || null;
+  const ds = $("date").value, e = data.checkins.find(x => x.date === ds) || null;
   const fresh = formDate !== ds; formDate = ds;
+  if (fresh) { planDay = e ? e.planDay : (presetDay && ds === ymd(new Date()) ? presetDay : dayOf(ds)); presetDay = null; }
+  const d = planDay;
+  drawPlanDays(ds);
   $("lDate").textContent = dateLabel(ds, true);
   const a = avg7(data.checkins, ds); $("lAvg").textContent = a == null ? "" : t().avgHint(fmt(a));
   const ex = exFor(d);
@@ -619,12 +665,13 @@ $("form").addEventListener("submit", async ev => {
   ev.preventDefault();
   const date = $("date").value;
   const lifts = [...document.querySelectorAll("#lifts .lift")].map(r => ({ ex: r.dataset.ex, kg: num(r.querySelector(".kg").value), reps: num(r.querySelector(".reps").value) })).filter(l => l.kg != null || l.reps != null);
-  const checkin = { date, status, weight: num($("weight").value), fatigue, sleep: num($("sleep").value), cycle: num($("cycle").value), runKm: num($("runKm").value), runPace: $("runPace").value.trim(), lifts, notes: $("notes").value.trim() };
+  const pd = planDay || dayOf(date), swap = pd !== dayOf(date) ? `【做週${WDZ[pd - 1]}的課】` : "";
+  const checkin = { date, status, weight: num($("weight").value), fatigue, sleep: num($("sleep").value), cycle: num($("cycle").value), runKm: num($("runKm").value), runPace: $("runPace").value.trim(), lifts, notes: swap + $("notes").value.trim() };
   $("saveBtn").disabled = true; $("toast").textContent = t().saving;
   try {
     const r = await api("save", { checkin });
     if (r.ok) {
-      data.checkins = data.checkins.filter(x => x.date !== date); data.checkins.push(checkin);
+      data.checkins = data.checkins.filter(x => x.date !== date); data.checkins.push(readSwap(Object.assign({}, checkin)));
       data.checkins.sort((a, b) => a.date < b.date ? 1 : -1);
       $("toast").textContent = t().saved; $("saveBtn").textContent = t().update;
       renderHome(); renderProgress();
@@ -659,7 +706,7 @@ function renderProgress() {
   data.checkins.slice(0, 7).forEach(c => {
     const r = el("div", null, "rec");
     r.append(el("span", c.date.slice(5).replace("-", "/"), "up"));
-    r.append(el("span", [t().st[c.status] || "", c.runKm ? c.runKm + " km" : "", c.notes || ""].filter(Boolean).join(" · ")));
+    r.append(el("span", [t().st[c.status] || "", c.planDay !== dayOf(c.date) ? t().swapTag(wdName(c.planDay)) : "", c.runKm ? c.runKm + " km" : "", c.notes || ""].filter(Boolean).join(" · ")));
     r.append(el("span", c.weight != null ? fmt(c.weight) + " kg" : "", "mut"));
     rec.append(r);
   });

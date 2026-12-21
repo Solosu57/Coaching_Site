@@ -85,6 +85,11 @@ h1{font-size:26px}h2{font-size:17px}
 .modal .x{position:absolute;top:12px;right:12px;width:34px;height:34px;border:0;border-radius:50%;background:var(--c2);color:var(--tx);font-size:18px}
 .modal .btns{display:flex;gap:10px;margin-top:16px}
 .modal .btns .btn{flex:1}
+.rpe{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+.rpe td{padding:7px 6px;border-top:1px solid var(--line);vertical-align:top;line-height:1.5}
+.rpe td:first-child{font-weight:600;white-space:nowrap;width:56px}
+.rpe tr.hl td{background:var(--c2)}
+.rpebtn{display:inline-block;margin-top:12px;border:0;background:var(--c2);color:var(--tx);border-radius:99px;padding:8px 14px;font:inherit;font-size:14px}
 .plb{font-size:13px;color:var(--mu);margin:12px 0 6px}
 .pf label{display:block;font-size:13px;color:var(--mu);margin:14px 0 6px}
 .pf input,.pf textarea,.pf select{width:100%;border:0;border-radius:12px;background:var(--c2);color:var(--tx);padding:11px 12px;font:inherit;font-size:15px}
@@ -253,6 +258,7 @@ svg.chart{display:block;width:100%;height:150px;margin-top:10px}
     <div class="lead" id="pIntro"></div>
     <div id="pList"></div>
     <div class="note" id="pNote" hidden></div>
+    <button type="button" class="rpebtn" id="pRpe" hidden></button>
     <div class="card" id="pPosing" hidden>
       <h2 data-t="posing"></h2>
       <p class="sm" id="pPosingText" style="margin:8px 0 0;line-height:1.75"></p>
@@ -390,7 +396,9 @@ const T = {
       log: ["每次練完都要回報", "教練是看你的回報來調整下週課表，漏掉就沒辦法幫你調。"],
       lifts: ["重量怎麼填", "填今天最好的一組：重量（kg）和次數。上次的紀錄會淡淡地顯示在格子裡。"],
       notes: ["這格最重要", "寫下感覺、哪裡痠或不舒服、哪個動作不確定，教練每週都會看。"] },
-    gotIt: "知道了", welcomeH: "歡迎！三個步驟就會用", welcome: ["看「課表」：點開動作有說明和示範影片", "練完按下面中間的「＋」回報：重量、跑步、疲勞和心得", "在首頁看教練每週的回饋"],
+    rpeH: "自覺強度是什麼？", rpeIntro: "用 1–10 分形容「現在有多累」，跟配速無關，只看你的感覺。課表寫「自覺 3–5 分」就是照這個表。",
+    rpe: [["1–2", "非常輕鬆", "像散步，幾乎不喘"], ["3–4", "輕鬆", "可以完整聊天、講長句子"], ["5–6", "中等", "能講句子，但要停下來換氣"], ["7–8", "吃力", "只能講幾個字"], ["9", "非常吃力", "講不出話，只能撐一下"], ["10", "全力", "完全沒辦法再快"]],
+    rpeBtn: "ⓘ 自覺強度怎麼看", gotIt: "知道了", welcomeH: "歡迎！三個步驟就會用", welcome: ["看「課表」：點開動作有說明和示範影片", "練完按下面中間的「＋」回報：重量、跑步、疲勞和心得", "在首頁看教練每週的回饋"],
     preH: "送出前確認一下", preNoNotes: "還沒寫心得：一句也好，告訴教練今天的感覺。", preNoLifts: "主要動作還沒填重量。", goBack: "回去填", sendAnyway: "直接送出",
     profTitle: "學員資料", profTipH: "第一次使用，先填一下", profTip: "這些資料讓教練知道你的程度，課表和配速才抓得準。不知道的可以空著，之後在「我的」也能改。",
     fGender: "性別", gender: { male: "男", female: "女", other: "其他" }, fBirth: "出生年", fHeight: "身高 cm", fWeight: "體重 kg",
@@ -425,7 +433,9 @@ const T = {
       log: ["Check in after every session", "Your coach adjusts next week's plan from these check-ins."],
       lifts: ["Logging weights", "Enter your best set today: weight (kg) and reps. Last time's numbers show faintly in the boxes."],
       notes: ["This box matters most", "How it felt, anything sore, anything you weren't sure about. Your coach reads these every week."] },
-    gotIt: "Got it", welcomeH: "Welcome! Three steps", welcome: ["Program: tap an exercise for notes and a demo video", "After training, tap + at the bottom to check in", "Read your coach's weekly feedback on Home"],
+    rpeH: "What is RPE?", rpeIntro: "Rate how hard it feels from 1 to 10. It's about effort, not pace. \"RPE 3–5\" in your plan means this scale.",
+    rpe: [["1–2", "Very easy", "Like walking, barely breathing harder"], ["3–4", "Easy", "You can chat in full sentences"], ["5–6", "Moderate", "Sentences, but you pause to breathe"], ["7–8", "Hard", "Only a few words at a time"], ["9", "Very hard", "Can't talk, just hanging on"], ["10", "Max", "Nothing left"]],
+    rpeBtn: "ⓘ How to read RPE", gotIt: "Got it", welcomeH: "Welcome! Three steps", welcome: ["Program: tap an exercise for notes and a demo video", "After training, tap + at the bottom to check in", "Read your coach's weekly feedback on Home"],
     preH: "Before you save", preNoNotes: "No notes yet. One line about how it felt helps your coach.", preNoLifts: "Key lifts have no weights yet.", goBack: "Go back", sendAnyway: "Save anyway",
     profTitle: "About you", profTipH: "First time here", profTip: "This helps your coach set the right paces and loads. Leave anything you don't know blank; you can edit it later under Me.",
     fGender: "Gender", gender: { male: "Male", female: "Female", other: "Other" }, fBirth: "Birth year", fHeight: "Height cm", fWeight: "Weight kg",
@@ -695,6 +705,8 @@ function renderPlan() {
     list.appendChild(card);
   });
   const note = L(d, "note"); $("pNote").hidden = !note; $("pNote").textContent = note;
+  const usesRpe = /自覺|RPE/i.test([L(d, "intro"), note].concat(ex.map(x => L(x, "sets") + L(x, "how"))).join(" "));
+  $("pRpe").hidden = !usesRpe; $("pRpe").textContent = t().rpeBtn;
   const p = data.program || {}, vids = data.videos || [];
   $("pPosing").hidden = !(String(d.posing) === "true" && (L(p, "posing") || vids.length));
   $("pPosingText").textContent = L(p, "posing");
@@ -834,10 +846,19 @@ function renderTips() {
     d.append(x); box.append(d);
   });
 }
+function rpeTable(hl) {
+  const box = el("div"); box.append(el("p", t().rpeIntro));
+  const tb = el("table", null, "rpe");
+  t().rpe.forEach(([n, a, b]) => { const tr = el("tr", null, hl && hl.includes(n) ? "hl" : ""); tr.append(el("td", n), el("td", a + "：" + b)); tb.append(tr); });
+  box.append(tb); return box;
+}
+function showRpe() { const b = el("div"); b.append(el("h3", t().rpeH), rpeTable(["3–4", "5–6"])); openModal(b); }
+$("pRpe").onclick = showRpe;
 function maybeWelcome() {
   if (tipsSeen().welcome) return;
   const body = el("div"); body.append(el("h3", t().welcomeH));
   const ol = el("ol"); t().welcome.forEach(w => ol.append(el("li", w))); body.append(ol);
+  body.append(el("h3", t().rpeH)); body.lastChild.style.marginTop = "18px"; body.append(rpeTable());
   const btns = el("div", null, "btns"), ok = el("button", t().gotIt, "btn acc"); ok.type = "button";
   ok.onclick = () => { tipsSeen().welcome = 1; savePrefs(); closeModal(); };
   btns.append(ok); body.append(btns); openModal(body);

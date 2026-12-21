@@ -58,7 +58,8 @@ function refreshOverview_() {
       planDay: m ? WDZ_.indexOf(m[1]) + 1 : dow_(c.date), notes: m ? notes.replace(SWAP_RE_, '') : notes,
       weight: c.weight === '' ? null : Number(c.weight), fatigue: c.fatigue === '' ? null : Number(c.fatigue),
       sleep: c.sleep === '' ? null : Number(c.sleep), runKm: c.runKm === '' ? 0 : Number(c.runKm) || 0,
-      runPace: String(c.runPace || ''), liftsText: String(c.liftsText || '')
+      runPace: String(c.runPace || ''), liftsText: String(c.liftsText || ''),
+      runStatus: String(c.runStatus || ''), liftStatus: String(c.liftStatus || '')
     };
   });
   const avg = function (a) { a = a.filter(function (x) { return x != null && isFinite(x); }); return a.length ? a.reduce(function (p, q) { return p + q; }, 0) / a.length : null; };
@@ -89,13 +90,14 @@ function refreshOverview_() {
     if (slp != null && slp < 6.5) flags.push('睡眠偏少');
     if (last && ms_(today) - ms_(last) >= 3 * 864e5) flags.push(md_(last) + ' 後沒回報');
     if (!last) flags.push('還沒有任何回報');
+    if (typeof getProfile_ === 'function' && sheet_('Profiles') && !getProfile_(email)) flags.push('還沒填學員資料');
 
     // 每日明細
     const rows = [];
     for (let d = 1; d <= 7; d++) {
       const ds = addDays_(mon, d - 1), c = wk.find(function (x) { return x.date === ds; });
       const did = c && c.planDay !== d ? '週' + WDZ_[c.planDay - 1] + '的課：' + title(c.planDay, week) : '';
-      const st2 = c ? (STATUS_ZH[c.status] || '已回報') : (ds >= today ? '' : (exFor(d).length ? '未回報' : '—'));
+      const st2 = c ? ((c.runStatus || c.liftStatus) ? '跑步' + (c.runStatus || '—') + '・重訓' + (c.liftStatus || '—') : (STATUS_ZH[c.status] || '已回報')) : (ds >= today ? '' : (exFor(d).length ? '未回報' : '—'));
       rows.push(['週' + WDZ_[d - 1], md_(ds), title(d, week), did, st2,
         c && c.weight != null ? c.weight : '', c && c.fatigue != null ? c.fatigue : '', c && c.sleep != null ? c.sleep : '',
         c && c.runKm ? c.runKm + ' km' + (c.runPace ? ' @' + c.runPace : '') : '', c ? c.liftsText : '', c ? c.notes : '']);
@@ -108,6 +110,11 @@ function refreshOverview_() {
     L.push('【' + (st.name || email) + '｜' + (prog.titleZh || pid) + '｜第 ' + week + ' 週（' + md_(mon) + '–' + md_(sun) + '）' +
       (prog.showDate ? '｜' + (prog.showZh || '比賽') + ' ' + prog.showDate + '，還有 ' + showDays + ' 天' : '') + '】');
     if (st.notes) L.push('備註：' + st.notes);
+    const pf = typeof getProfile_ === 'function' ? getProfile_(email) : null;
+    if (pf) {
+      const lab = { gender: '性別', birthYear: '出生年', height: '身高 cm', bodyWeight: '體重 kg', experience: '訓練經歷', injuries: '傷病', pb5k: '5K', pb10k: '10K', pbHalf: '半馬', pbFull: '全馬', easyPace: '輕鬆跑配速', weeklyKm: '週跑量 km', strength: '重訓經驗', availability: '可訓練時間', goal: '目標', other: '其他' };
+      L.push('學員資料：' + Object.keys(lab).filter(function (k) { return pf[k]; }).map(function (k) { return lab[k] + ' ' + pf[k]; }).join('；'));
+    } else L.push('學員資料：尚未填寫');
     L.push('本週：完成 ' + done + '/' + train.length + '，跑量 ' + f1(km) + ' km，7 天平均體重 ' + f1(w7) + ' kg，平均疲勞 ' + f1(fat) + '，平均睡眠 ' + f1(slp) + ' 小時');
     L.push('');
     L.push('本週課表與實際：');
@@ -144,7 +151,7 @@ function refreshOverview_() {
   sh.getRange(3, 1, 1, W).setValues([head]).setFontWeight('bold').setBackground('#E8D9C1').setFontColor('#3A2F22');
   let r = 4;
   if (summary.length) {
-    sh.getRange(r, 1, summary.length, W).setValues(summary).setVerticalAlignment('top');
+    sh.getRange(r, 1, summary.length, W).setNumberFormat('@').setValues(summary.map(function (row) { return row.map(String); })).setVerticalAlignment('top');
     sh.getRange(r, W, summary.length, 1).setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
     sh.setRowHeightsForced(r, summary.length, 28);
     summary.forEach(function (s, i) { if (s[9] !== '正常') sh.getRange(r + i, 10).setFontColor('#B3261E').setFontWeight('bold'); });
@@ -157,7 +164,7 @@ function refreshOverview_() {
     r++;
     sh.getRange(r, 1, 1, W).setValues([gh]).setFontWeight('bold').setBackground('#F1EADF').setFontColor('#3A2F22');
     r++;
-    sh.getRange(r, 1, 7, W).setValues(g.rows).setVerticalAlignment('top').setWrap(true);
+    sh.getRange(r, 1, 7, W).setNumberFormat('@').setValues(g.rows.map(function (row) { return row.map(String); })).setVerticalAlignment('top').setWrap(true);
     g.rows.forEach(function (row, i) {
       if (row[4] === '未回報') sh.getRange(r + i, 5).setFontColor('#B3261E');
       if (row[1] === md_(today)) sh.getRange(r + i, 1, 1, W).setBackground('#FBF6EE');

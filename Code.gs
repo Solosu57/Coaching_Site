@@ -24,10 +24,13 @@ const SCHEMA = {
   Days: ['每日安排', { programId: '課表代號', day: '星期幾', titleZh: '標題', titleEn: '標題（英）', introZh: '說明', introEn: '說明（英）', noteZh: '提醒', noteEn: '提醒（英）', posing: '練 Posing' }],
   Exercises: ['動作', { programId: '課表代號', day: '星期幾', order: '順序', nameZh: '動作名稱', nameEn: '動作名稱（英）', setsZh: '組數次數', setsEn: '組數次數（英）', whyZh: '為什麼', whyEn: '為什麼（英）', howZh: '怎麼做', howEn: '怎麼做（英）', progressZh: '進步目標', progressEn: '進步目標（英）', video: '示範影片', log: '要回報重量' }],
   Videos: ['Posing 影片', { programId: '課表代號', section: '分類', title: '影片標題', by: '作者', url: '連結' }],
-  Checkins: ['每日回報', { email: '學員帳號', date: '日期', status: '完成狀況', weight: '體重 kg', fatigue: '疲勞 1-10', sleep: '睡眠小時', cycle: '生理期第幾天', runKm: '跑步 km', runPace: '配速', liftsText: '動作紀錄', lifts: '動作紀錄（系統用，勿改）', notes: '心得', savedAt: '送出時間' }],
+  Checkins: ['每日回報', { email: '學員帳號', date: '日期', status: '完成狀況', runStatus: '跑步狀況', liftStatus: '重訓狀況', weight: '體重 kg', fatigue: '疲勞 1-10', sleep: '睡眠小時', cycle: '生理期第幾天', runKm: '跑步 km', runPace: '配速', liftsText: '動作紀錄', lifts: '動作紀錄（系統用，勿改）', notes: '心得', savedAt: '送出時間' }],
+  Profiles: ['學員資料', { email: '學員帳號', updatedAt: '填寫時間', gender: '性別', birthYear: '出生年', height: '身高 cm', bodyWeight: '體重 kg', experience: '訓練經歷', injuries: '傷病或身體狀況', pb5k: '5K 成績', pb10k: '10K 成績', pbHalf: '半馬成績', pbFull: '全馬成績', easyPace: '輕鬆跑配速', weeklyKm: '目前週跑量 km', strength: '重訓經驗', availability: '可訓練時間', goal: '目標', other: '其他想讓教練知道的' }],
   Feedback: ['每週回饋', { email: '學員帳號', week: '該週週一', textZh: '回饋內容', textEn: '回饋內容（英）', publish: '給學員看' }]
 };
 const STATUS_ZH = { done: '完成', partial: '部分完成', rest: '休息' };
+const PART_ZH = { done: '完成', partial: '部分完成', none: '未做' };
+const PROFILE_KEYS = ['gender', 'birthYear', 'height', 'bodyWeight', 'experience', 'injuries', 'pb5k', 'pb10k', 'pbHalf', 'pbFull', 'easyPace', 'weeklyKm', 'strength', 'availability', 'goal', 'other'];
 
 function sheet_(key) {
   const ss = ss_();
@@ -49,6 +52,7 @@ function doPost(e) {
     if (!student) throw new Error('not_enrolled');
     if (req.action === 'bootstrap') out = bootstrap_(student);
     else if (req.action === 'save') out = saveCheckin_(student, req.checkin || {});
+    else if (req.action === 'profile') out = saveProfile_(student, req.profile || {});
     else throw new Error('bad_action');
     out.ok = true;
   } catch (err) {
@@ -112,6 +116,7 @@ function bootstrap_(student) {
     .map(c => {
       const o = strip_(c); delete o.email; delete o.savedAt; delete o.liftsText;
       for (const k in STATUS_ZH) if (o.status === STATUS_ZH[k]) o.status = k;
+      for (const k in PART_ZH) { if (o.runStatus === PART_ZH[k]) o.runStatus = k; if (o.liftStatus === PART_ZH[k]) o.liftStatus = k; }
       try { o.lifts = o.lifts ? JSON.parse(o.lifts) : []; } catch (e) { o.lifts = []; }
       return o;
     })
@@ -122,6 +127,7 @@ function bootstrap_(student) {
   return {
     student: { name: student.name, email: email, startDate: student.startDate || '' },
     program: strip_(program), days, exercises, videos, checkins,
+    profile: getProfile_(email),
     feedback: fb ? { week: fb.week, textZh: fb.textZh || fb.text || '', textEn: fb.textEn || '' } : null
   };
 }
@@ -139,11 +145,14 @@ function saveCheckin_(student, c) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('bad_date');
   const email = String(student.email).trim().toLowerCase();
   const lifts = Array.isArray(c.lifts) ? c.lifts.slice(0, 12).map(l => ({ ex: text_(l.ex, 80), kg: num_(l.kg, 0, 400), reps: num_(l.reps, 0, 100) })) : [];
-  const status = ['done', 'partial', 'rest'].indexOf(c.status) >= 0 ? c.status : '';
+  const part = v => ['done', 'partial', 'none'].indexOf(v) >= 0 ? v : '';
+  const runStatus = part(c.runStatus), liftStatus = part(c.liftStatus);
+  let status = ['done', 'partial', 'rest'].indexOf(c.status) >= 0 ? c.status : '';
+  if (runStatus && liftStatus) status = runStatus === 'done' && liftStatus === 'done' ? 'done' : (runStatus === 'none' && liftStatus === 'none' ? 'rest' : 'partial');
   const liftsText = lifts.filter(l => l.kg !== '' || l.reps !== '')
     .map(l => (String(l.ex).split(' · ')[1] || l.ex) + ' ' + (l.kg === '' ? '—' : l.kg + 'kg') + '×' + (l.reps === '' ? '—' : l.reps)).join('；');
   const record = {
-    email, date, status: STATUS_ZH[status] || '', liftsText,
+    email, date, status: STATUS_ZH[status] || '', runStatus: PART_ZH[runStatus] || '', liftStatus: PART_ZH[liftStatus] || '', liftsText,
     weight: num_(c.weight, 25, 200), fatigue: num_(c.fatigue, 1, 10), sleep: num_(c.sleep, 0, 16),
     cycle: num_(c.cycle, 1, 60), runKm: num_(c.runKm, 0, 60), runPace: text_(c.runPace, 12),
     lifts: JSON.stringify(lifts), notes: text_(c.notes, 1500),
@@ -165,3 +174,56 @@ function saveCheckin_(student, c) {
   try { refreshOverview_(); } catch (e) { console.error(e); }
   return { saved: date };
 }
+
+/* ===== 學員資料（第一次登入填寫） ===== */
+function profileSheet_() {
+  let sh = sheet_('Profiles');
+  if (!sh) {
+    const m = SCHEMA.Profiles[1], keys = ['email', 'updatedAt'].concat(PROFILE_KEYS);
+    sh = ss_().insertSheet(SCHEMA.Profiles[0]);
+    sh.getRange(1, 1, 1, keys.length).setValues([keys.map(k => m[k])]).setFontWeight('bold').setBackground('#E8D9C1').setFontColor('#3A2F22');
+    sh.setFrozenRows(1);
+    sh.getRange(2, 1, sh.getMaxRows() - 1, keys.length).setNumberFormat('@');
+  }
+  return sh;
+}
+function getProfile_(email) {
+  if (!sheet_('Profiles')) return null;
+  const row = table_('Profiles').rows.find(r => String(r.email).trim().toLowerCase() === email);
+  if (!row) return null;
+  const o = {}; PROFILE_KEYS.forEach(k => o[k] = row[k] == null ? '' : String(row[k])); o.updatedAt = row.updatedAt;
+  return o;
+}
+function saveProfile_(student, p) {
+  const email = String(student.email).trim().toLowerCase();
+  profileSheet_();
+  const rec = { email, updatedAt: Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm') };
+  PROFILE_KEYS.forEach(k => rec[k] = text_(p[k], 300));
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    const t = table_('Profiles');
+    const ex = t.rows.find(r => String(r.email).trim().toLowerCase() === email);
+    const row = ex ? ex._row : t.sh.getLastRow() + 1;
+    const range = t.sh.getRange(row, 1, 1, t.head.length);
+    range.setNumberFormat('@'); range.setValues([t.head.map(k => String(rec[k] !== undefined ? rec[k] : ''))]);
+  } finally { lock.releaseLock(); }
+  try { refreshOverview_(); } catch (e) { console.error(e); }
+  return { profile: getProfile_(email) };
+}
+
+/** 一次性：替「每日回報」補上跑步狀況、重訓狀況兩欄，並建立「學員資料」分頁。 */
+function migrateV2() {
+  const sh = sheet_('Checkins');
+  const head = () => sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(h => keyOf_('Checkins', String(h).trim()));
+  [['liftStatus', '重訓狀況'], ['runStatus', '跑步狀況']].forEach(([k, label]) => {
+    const h = head();
+    if (h.indexOf(k) >= 0) return;
+    const at = h.indexOf('status') + 1;
+    sh.insertColumnAfter(at);
+    sh.getRange(1, at + 1).setValue(label);
+    sh.getRange(2, at + 1, Math.max(sh.getMaxRows() - 1, 1), 1).setNumberFormat('@');
+  });
+  profileSheet_();
+  return head().join(',');
+}
+

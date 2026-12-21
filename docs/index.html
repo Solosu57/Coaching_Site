@@ -72,6 +72,25 @@ h1{font-size:26px}h2{font-size:17px}
 .grid2 .card,.grid3 .card{margin-top:12px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .big{font-size:52px;font-weight:600;line-height:1}
+.bigU{font-size:20px;font-weight:600;margin-left:6px}
+.tip{position:relative;background:var(--ac);color:var(--ai);border-radius:16px;padding:12px 40px 12px 14px;margin-top:12px;font-size:14px;line-height:1.6}
+.tip b{display:block;font-size:13px;opacity:.75;margin-bottom:2px}
+.tip .x{position:absolute;top:6px;right:6px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(0,0,0,.08);color:inherit;font-size:16px;line-height:30px;padding:0}
+.tip.in{margin:0 0 12px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal .box{background:var(--bg);color:var(--tx);border-radius:22px;max-width:400px;width:100%;padding:22px 20px 18px;position:relative;max-height:88vh;overflow:auto}
+.modal h3{margin:0 30px 10px 0;font-size:19px}
+.modal ol{margin:6px 0 0;padding-left:20px;line-height:1.75;font-size:15px}
+.modal p{font-size:15px;line-height:1.7;margin:6px 0}
+.modal .x{position:absolute;top:12px;right:12px;width:34px;height:34px;border:0;border-radius:50%;background:var(--c2);color:var(--tx);font-size:18px}
+.modal .btns{display:flex;gap:10px;margin-top:16px}
+.modal .btns .btn{flex:1}
+.plb{font-size:13px;color:var(--mu);margin:12px 0 6px}
+.pf label{display:block;font-size:13px;color:var(--mu);margin:14px 0 6px}
+.pf input,.pf textarea,.pf select{width:100%;border:0;border-radius:12px;background:var(--c2);color:var(--tx);padding:11px 12px;font:inherit;font-size:15px}
+.pf textarea{min-height:64px;resize:vertical}
+.pf .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pf .two label{margin-top:14px}
 .num{font-size:30px;font-weight:600;line-height:1.1}
 .unit{font-size:13px;color:var(--mu);margin-left:3px;font-weight:500}
 .btn{display:block;width:100%;border:0;border-radius:99px;padding:13px;font-size:16px;font-weight:600;text-align:center;text-decoration:none}
@@ -204,9 +223,10 @@ svg.chart{display:block;width:100%;height:150px;margin-top:10px}
       <div><div class="mut sm" id="hDate"></div><div class="hello" id="hHello"></div></div>
       <div class="ics"><button class="ic" data-act="lang"></button><button class="ic" data-act="theme" aria-label="Theme">◐</button></div>
     </div>
+    <div id="hProfile"></div>
     <div class="card acc" id="hCount">
       <div class="row" style="align-items:flex-end">
-        <div><div class="lb" data-t="toShow"></div><div class="big" id="hDays"></div><div class="sm mut" id="hShow" style="margin-top:6px"></div></div>
+        <div><div class="lb" data-t="toShow"></div><div class="big"><span id="hDays"></span><span class="bigU" id="hDaysU"></span></div><div class="sm mut" id="hShow" style="margin-top:6px"></div></div>
         <div class="sm" id="hStage" style="text-align:right;max-width:46%;line-height:1.5;opacity:.85"></div>
       </div>
     </div>
@@ -227,6 +247,7 @@ svg.chart{display:block;width:100%;height:150px;margin-top:10px}
   <section id="plan" hidden>
     <div class="bar"><span class="sp"></span><span class="ttl" data-t="program"></span><div class="ics"><button class="ic" data-act="lang"></button></div></div>
     <div class="days" id="days"></div>
+    <div data-tip="plan"></div>
     <div class="dtitle" id="pTitle"></div>
     <div class="mut sm" id="pSub" style="margin-top:2px"></div>
     <div class="lead" id="pIntro"></div>
@@ -245,15 +266,17 @@ svg.chart{display:block;width:100%;height:150px;margin-top:10px}
     <form id="form" autocomplete="off" novalidate>
       <div class="bar"><button type="button" class="ic" id="back" aria-label="Back">‹</button><span class="ttl" data-t="checkin"></span><button type="button" class="ic" data-act="lang"></button></div>
       <div class="datebtn"><label><span id="lDate"></span><input type="date" id="date" aria-label="Date"></label></div>
+      <div data-tip="log"></div>
       <div class="card">
         <div class="wrow">
-          <div><div class="lb" data-t="weight"></div><input class="winput" id="weight" type="number" inputmode="decimal" step="0.1" min="25" max="200" placeholder="—"><span class="unit">kg</span><div class="mut xs" id="lAvg" style="margin-top:4px"></div></div>
+          <div><div class="lb" data-t="weight"></div><div class="mut xs" data-t="weightHint" style="margin:-2px 0 6px"></div><input class="winput" id="weight" type="number" inputmode="decimal" step="0.1" min="25" max="200" placeholder="—"><span class="unit">kg</span><div class="mut xs" id="lAvg" style="margin-top:4px"></div></div>
           <div class="step"><button type="button" id="wUp" aria-label="+0.1">+</button><button type="button" id="wDn" aria-label="−0.1">−</button></div>
         </div>
       </div>
       <div class="card"><div class="lb" data-t="whichDay"></div><div class="days form" id="planDays"></div><div class="swapnote" id="swapNote" hidden></div></div>
-      <div class="card"><div class="lb" data-t="session"></div><div class="seg" id="status"></div></div>
-      <div class="card" id="liftCard"><div class="lb" data-t="lifts"></div><div id="lifts"></div></div>
+      <div class="card"><div class="lb" data-t="session"></div><div class="seg" id="status"></div>
+        <div id="parts" hidden><div class="plb" style="margin-top:0" data-t="runPart"></div><div class="seg" id="runSt"></div><div class="plb" data-t="liftPart"></div><div class="seg" id="liftSt"></div></div></div>
+      <div class="card" id="liftCard"><div data-tip="lifts" class="intip"></div><div class="lb" data-t="lifts"></div><div id="lifts"></div></div>
       <div class="card" id="runCard"><div class="lb" data-t="run"></div>
         <div class="grid2" style="gap:12px">
           <div><input class="fin" id="runKm" type="number" inputmode="decimal" step="0.1" min="0" placeholder="10"><span class="unit">km</span></div>
@@ -265,7 +288,7 @@ svg.chart{display:block;width:100%;height:150px;margin-top:10px}
         <div class="card"><div class="lb" data-t="sleep"></div><input class="fin" id="sleep" type="number" inputmode="decimal" step="0.5" min="0" max="16" placeholder="7.5"><span class="unit" data-t="hrs"></span></div>
         <div class="card" id="cycleCard"><div class="lb" data-t="cycle"></div><input class="fin" id="cycle" type="number" inputmode="numeric" min="1" max="60" placeholder="—"><span class="unit" data-t="dayU"></span></div>
       </div>
-      <div class="card"><div class="lb" data-t="notes"></div><textarea class="fin" id="notes" data-tp="notesPh"></textarea></div>
+      <div class="card"><div data-tip="notes" class="intip"></div><div class="lb" data-t="notes"></div><textarea class="fin" id="notes" data-tp="notesPh"></textarea></div>
       <div class="savebar"><div class="toast" id="toast" role="status"></div><button class="btn acc" type="submit" id="saveBtn"></button></div>
     </form>
   </section>
@@ -285,12 +308,43 @@ svg.chart{display:block;width:100%;height:150px;margin-top:10px}
   </section>
 
   <!-- 我的 -->
+  <!-- 學員資料 -->
+  <section id="prof" hidden>
+    <form id="pform" class="pf" autocomplete="off" novalidate>
+      <div class="bar"><span class="sp"></span><span class="ttl" data-t="profTitle"></span><button type="button" class="ic" data-act="lang"></button></div>
+      <div class="tip in"><b data-t="profTipH"></b><span data-t="profTip"></span></div>
+      <div class="card">
+        <div class="two"><div><label data-t="fGender"></label><select id="f_gender"><option value=""></option><option data-o="male"></option><option data-o="female"></option><option data-o="other"></option></select></div>
+        <div><label data-t="fBirth"></label><input id="f_birthYear" type="number" inputmode="numeric" placeholder="1995"></div></div>
+        <div class="two"><div><label data-t="fHeight"></label><input id="f_height" type="number" inputmode="decimal" placeholder="175"></div>
+        <div><label data-t="fWeight"></label><input id="f_bodyWeight" type="number" inputmode="decimal" placeholder="68"></div></div>
+      </div>
+      <div class="card"><div class="lb" data-t="fRunH"></div>
+        <div class="two"><div><label>5K</label><input id="f_pb5k" placeholder="18:30"></div><div><label>10K</label><input id="f_pb10k" placeholder="38:00"></div></div>
+        <div class="two"><div><label data-t="fHalf"></label><input id="f_pbHalf" placeholder="1:24:00"></div><div><label data-t="fFull"></label><input id="f_pbFull" placeholder="2:59:00"></div></div>
+        <div class="two"><div><label data-t="fEasy"></label><input id="f_easyPace" placeholder="4:50/km"></div><div><label data-t="fWeekly"></label><input id="f_weeklyKm" type="number" inputmode="numeric" placeholder="50"></div></div>
+      </div>
+      <div class="card">
+        <label style="margin-top:0" data-t="fStrength"></label><select id="f_strength"><option value=""></option><option data-o="s0"></option><option data-o="s1"></option><option data-o="s2"></option><option data-o="s3"></option></select>
+        <label data-t="fExp"></label><textarea id="f_experience" data-tp="fExpPh"></textarea>
+        <label data-t="fInj"></label><textarea id="f_injuries" data-tp="fInjPh"></textarea>
+        <label data-t="fAvail"></label><input id="f_availability" data-tp="fAvailPh">
+        <label data-t="fGoal"></label><textarea id="f_goal" data-tp="fGoalPh"></textarea>
+        <label data-t="fOther"></label><textarea id="f_other"></textarea>
+      </div>
+      <div class="toast" id="pToast" role="status"></div>
+      <button class="btn acc" type="submit" id="pSave" data-t="profSave"></button>
+      <button class="btn ghost" type="button" id="pLater" style="margin-top:10px" data-t="later"></button>
+    </form>
+  </section>
+
   <section id="me" hidden>
     <div class="bar"><h1 data-t="me"></h1></div>
     <div class="card row" style="justify-content:flex-start;gap:14px">
       <div class="av acc" id="mAv"></div>
       <div><div style="font-size:19px;font-weight:600" id="mName"></div><div class="mut sm" id="mEmail"></div></div>
     </div>
+    <div class="card"><div class="row"><span class="lb" style="margin:0" data-t="myProfile"></span><button class="tag" type="button" id="mEditProf" style="border:0" data-t="edit"></button></div><div class="mut sm" id="mProfile" style="margin-top:8px;line-height:1.7"></div></div>
     <div class="card"><div class="lb" data-t="myProgram"></div><div style="font-size:18px;font-weight:600" id="mProg"></div><div class="mut sm" id="mPhase" style="margin-top:4px;line-height:1.6"></div></div>
     <div class="card">
       <div class="set"><span data-t="language"></span><div class="seg" id="mLang"></div></div>
@@ -301,6 +355,7 @@ svg.chart{display:block;width:100%;height:150px;margin-top:10px}
 </div>
 
 <div class="fade" id="fade" hidden></div>
+<div class="modal" id="modal" hidden><div class="box" role="dialog" aria-modal="true"><button class="x" type="button" id="mX" aria-label="Close">×</button><div id="mBody"></div></div></div>
 <nav class="nav" id="nav" hidden>
   <button data-v="home" data-t="home"></button>
   <button data-v="plan" data-t="program"></button>
@@ -328,7 +383,22 @@ const T = {
     startTraining: "開始訓練", logged: "今天已回報", rest: "好好休息", restSub: "今天是休息日", noFb: "教練的回饋會出現在這裡。",
     exercises: n => `${n} 個動作`, home: "首頁", program: "課表", progress: "進度", me: "我的",
     why: "為什麼", how: "怎麼做", prog: "進步目標", demoVid: "看示範", posing: "Posing 練習 · 15 分鐘", posingVids: "示範影片", logToday: "回報今天",
-    whichDay: "今天做的是哪一天的課", swapped: w => `對調：今天做週${w}的課，教練會在試算表看到`, swapHome: w => `對調 · 週${w}的課`, swapTag: w => `做週${w}的課`,
+    whichDay: "今天做的是哪一天的課",
+    runPart: "跑步", liftPart: "重訓／站點", stp: { done: "完成", partial: "部分完成", none: "還沒做" },
+    weightHint: "起床、上完廁所、吃東西前量",
+    tips: { plan: ["怎麼看課表", "點開每個動作，可以看到「為什麼」「怎麼做」；左邊的 ▶ 是示範影片。"],
+      log: ["每次練完都要回報", "教練是看你的回報來調整下週課表，漏掉就沒辦法幫你調。"],
+      lifts: ["重量怎麼填", "填今天最好的一組：重量（kg）和次數。上次的紀錄會淡淡地顯示在格子裡。"],
+      notes: ["這格最重要", "寫下感覺、哪裡痠或不舒服、哪個動作不確定，教練每週都會看。"] },
+    gotIt: "知道了", welcomeH: "歡迎！三個步驟就會用", welcome: ["看「課表」：點開動作有說明和示範影片", "練完按下面中間的「＋」回報：重量、跑步、疲勞和心得", "在首頁看教練每週的回饋"],
+    preH: "送出前確認一下", preNoNotes: "還沒寫心得：一句也好，告訴教練今天的感覺。", preNoLifts: "主要動作還沒填重量。", goBack: "回去填", sendAnyway: "直接送出",
+    profTitle: "學員資料", profTipH: "第一次使用，先填一下", profTip: "這些資料讓教練知道你的程度，課表和配速才抓得準。不知道的可以空著，之後在「我的」也能改。",
+    fGender: "性別", gender: { male: "男", female: "女", other: "其他" }, fBirth: "出生年", fHeight: "身高 cm", fWeight: "體重 kg",
+    fRunH: "跑步成績（最近一年最好的）", fHalf: "半馬", fFull: "全馬", fEasy: "輕鬆跑配速", fWeekly: "目前每週跑量 km",
+    fStrength: "重訓經驗", strengthOpt: { s0: "幾乎沒有", s1: "偶爾練", s2: "規律練不到 1 年", s3: "規律練 1 年以上" },
+    fExp: "運動和比賽經歷", fExpPh: "例如：跑步 5 年、全馬 3 場、沒比過 HYROX", fInj: "傷病或身體狀況", fInjPh: "以前受過的傷、現在會痛的地方；沒有就寫「無」",
+    fAvail: "可以練的時間", fAvailPh: "例如：平日晚上 7 點後，週末都可以", fGoal: "目標", fGoalPh: "例如：HYROX 雙人賽 1 小時內完賽", fOther: "其他想讓教練知道的",
+    profSave: "送出資料", later: "之後再填", profSaved: "已儲存，謝謝！", myProfile: "我的資料", edit: "修改", profEmpty: "還沒填。", profBanner: "還沒填學員資料，點這裡填一下（約 2 分鐘）", swapped: w => `對調：今天做週${w}的課，教練會在試算表看到`, swapHome: w => `對調 · 週${w}的課`, swapTag: w => `做週${w}的課`,
     checkin: "今日回報", weight: "早上空腹體重", avgHint: v => `7 天平均 ${v} kg`, session: "今天的訓練",
     st: { done: "完成", partial: "部分完成", rest: "休息" },
     lifts: "主要動作 · 最好的一組（kg × 下）", run: "跑步 · 距離與配速", fatigue: "疲勞程度（1 很有精神，10 很累）",
@@ -348,7 +418,22 @@ const T = {
     startTraining: "Start training", logged: "Logged today", rest: "Rest well", restSub: "Today is a rest day", noFb: "Your coach's feedback will show up here.",
     exercises: n => `${n} exercise${n === 1 ? "" : "s"}`, home: "Home", program: "Program", progress: "Progress", me: "Me",
     why: "WHY", how: "HOW", prog: "PROGRESS", demoVid: "Watch", posing: "Posing practice · 15 min", posingVids: "Demo videos", logToday: "Log today",
-    whichDay: "Which day's session are you doing?", swapped: w => `Swapped: doing ${w}'s session today. Your coach will see this.`, swapHome: w => `Swapped · ${w}'s session`, swapTag: w => `${w}'s session`,
+    whichDay: "Which day's session are you doing?",
+    runPart: "Run", liftPart: "Strength / stations", stp: { done: "Done", partial: "Partial", none: "Not yet" },
+    weightHint: "After waking up and the bathroom, before eating",
+    tips: { plan: ["Reading your program", "Tap an exercise to see why and how; the ▶ on the left plays a demo video."],
+      log: ["Check in after every session", "Your coach adjusts next week's plan from these check-ins."],
+      lifts: ["Logging weights", "Enter your best set today: weight (kg) and reps. Last time's numbers show faintly in the boxes."],
+      notes: ["This box matters most", "How it felt, anything sore, anything you weren't sure about. Your coach reads these every week."] },
+    gotIt: "Got it", welcomeH: "Welcome! Three steps", welcome: ["Program: tap an exercise for notes and a demo video", "After training, tap + at the bottom to check in", "Read your coach's weekly feedback on Home"],
+    preH: "Before you save", preNoNotes: "No notes yet. One line about how it felt helps your coach.", preNoLifts: "Key lifts have no weights yet.", goBack: "Go back", sendAnyway: "Save anyway",
+    profTitle: "About you", profTipH: "First time here", profTip: "This helps your coach set the right paces and loads. Leave anything you don't know blank; you can edit it later under Me.",
+    fGender: "Gender", gender: { male: "Male", female: "Female", other: "Other" }, fBirth: "Birth year", fHeight: "Height cm", fWeight: "Weight kg",
+    fRunH: "Race times (best in the last year)", fHalf: "Half marathon", fFull: "Marathon", fEasy: "Easy-run pace", fWeekly: "Current weekly km",
+    fStrength: "Strength training", strengthOpt: { s0: "Almost none", s1: "Now and then", s2: "Regular, under 1 year", s3: "Regular, 1 year+" },
+    fExp: "Sport and race history", fExpPh: "e.g. running 5 years, 3 marathons, no HYROX yet", fInj: "Injuries or health notes", fInjPh: "Past injuries, anything that hurts now; write none if none",
+    fAvail: "When you can train", fAvailPh: "e.g. weekday evenings after 7, weekends", fGoal: "Goal", fGoalPh: "e.g. HYROX doubles under 1 hour", fOther: "Anything else for your coach",
+    profSave: "Save", later: "Later", profSaved: "Saved. Thanks!", myProfile: "About me", edit: "Edit", profEmpty: "Not filled in yet.", profBanner: "Tell your coach about you (about 2 minutes)", swapped: w => `Swapped: doing ${w}'s session today. Your coach will see this.`, swapHome: w => `Swapped · ${w}'s session`, swapTag: w => `${w}'s session`,
     checkin: "Check-in", weight: "Morning weight, fasted", avgHint: v => `7-day average ${v} kg`, session: "Today's session",
     st: { done: "Done", partial: "Partial", rest: "Rest" },
     lifts: "Key lifts · best set (kg × reps)", run: "Run · distance and pace", fatigue: "Fatigue (1 = fresh, 10 = exhausted)",
@@ -373,7 +458,7 @@ const el = (tag, text, cls) => { const e = document.createElement(tag); if (text
 const safeUrl = u => /^https:\/\//.test(String(u || "")) ? u : null;
 const SVG = "http://www.w3.org/2000/svg";
 const sv = (tag, attrs) => { const e = document.createElementNS(SVG, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
-const isRun = x => /run/i.test(x.nameEn || "");
+const isRun = x => /\brun\b/i.test(x.nameEn || "");
 /* 對調：存在「心得」開頭，例如「【做週日的課】」，教練在試算表直接看得到 */
 const WDZ = ["一", "二", "三", "四", "五", "六", "日"];
 const SWAP_RE = /^【做週([一二三四五六日])的課】\s*/;
@@ -404,7 +489,7 @@ function pickWeek(txt) {
 const L = (o, base) => o ? pickWeek(o[base + (lang === "zh" ? "Zh" : "En")] || o[base + (lang === "zh" ? "En" : "Zh")] || "") : "";
 const savePrefs = () => { try { localStorage.setItem("prefs", JSON.stringify(prefs)); } catch (e) {} };
 
-let token = null, data = null, view = "home", viewDay = dayOf(ymd(new Date())), status = "done", fatigue = null, range = 0, planDay = null, presetDay = null;
+let token = null, data = null, view = "home", viewDay = dayOf(ymd(new Date())), status = "done", runSt = "done", liftSt = "done", bothParts = false, fatigue = null, range = 0, planDay = null, presetDay = null;
 const openEx = new Set();
 
 /* ----- api ----- */
@@ -412,6 +497,7 @@ async function api(action, payload) {
   if (DEMO) {
     if (action === "bootstrap") return (await fetch("demo.json")).json();
     if (action === "save") return { ok: true, saved: payload.checkin.date };
+    if (action === "profile") return { ok: true, profile: payload.profile };
   }
   const r = await fetch(CONFIG.API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ action, token }, payload || {})) });
   return r.json();
@@ -437,7 +523,7 @@ document.addEventListener("click", e => {
 /* ----- sign in ----- */
 function signedIn(cred) { token = cred; try { sessionStorage.setItem("idt", cred); } catch (e) {} load(); }
 function showGate(msg) {
-  ["home", "plan", "log", "progress", "me"].forEach(v => $(v).hidden = true);
+  ["home", "plan", "log", "progress", "me", "prof"].forEach(v => $(v).hidden = true);
   $("nav").hidden = true; $("fade").hidden = true; $("gate").hidden = false; $("gateMsg").textContent = msg || "";
 }
 async function load() {
@@ -456,19 +542,23 @@ async function load() {
     $("date").value = ymd(new Date());
     renderAll();
     const h = location.hash.slice(1);
+    if (!data.profile && !skipProfile()) { show("prof"); return; }
     show(["plan", "log", "progress", "me"].includes(h) ? h : "home");
+    maybeWelcome();
   } catch (e) { showGate(t().offline); }
 }
 
 /* ----- navigation ----- */
 function show(v) {
   view = v;
-  ["home", "plan", "log", "progress", "me"].forEach(x => $(x).hidden = x !== v);
-  const form = v === "log";
+  ["home", "plan", "log", "progress", "me", "prof"].forEach(x => $(x).hidden = x !== v);
+  const form = v === "log" || v === "prof";
   $("nav").hidden = form; $("fade").hidden = form; $("app").classList.toggle("form", form);
   document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
   if (v === "progress") drawChart();
   if (v === "log") fillForm();
+  if (v === "prof") fillProfile();
+  renderTips();
   history.replaceState(null, "", v === "home" ? location.pathname : "#" + v);
   window.scrollTo(0, 0);
 }
@@ -515,11 +605,13 @@ function dateLabel(s, long) {
   return d.toLocaleDateString("en-US", long ? { weekday: "short", month: "short", day: "numeric" } : { month: "short", day: "numeric" });
 }
 
-function renderAll() { applyStatic(); renderHome(); renderDays(); renderPlan(); renderProgress(); renderMe(); if (view === "log") fillForm(); }
+function renderAll() { applyStatic(); renderHome(); renderDays(); renderPlan(); renderProgress(); renderMe(); if (view === "log") fillForm(); if (view === "prof") fillProfile(); renderTips(); }
 
 /* ----- home ----- */
 function renderHome() {
   const today = ymd(new Date()), d = dayOf(today), p = data.program || {};
+  const hp = $("hProfile"); hp.textContent = "";
+  if (!data.profile) { const b = el("button", t().profBanner, "tip"); b.type = "button"; b.style.cssText = "width:100%;text-align:left;border:0;padding-right:14px;font:inherit;font-size:14px"; b.onclick = () => show("prof"); hp.append(b); }
   $("hDate").textContent = dateLabel(today, true);
   $("hHello").textContent = t().hi + (data.student.name || "");
   const showD = p.showDate ? parse(p.showDate) : null;
@@ -527,7 +619,8 @@ function renderHome() {
   if (showD) {
     const n = Math.max(0, Math.ceil((showD - parse(today)) / 864e5));
     $("hDays").textContent = n;
-    $("hShow").textContent = `${t().daysU} · ${L(p, "show")} ${p.showDate.replace(/-/g, "/")}`.replace(/^ · /, "");
+    $("hDaysU").textContent = t().daysU;
+    $("hShow").textContent = `${L(p, "show")} ${p.showDate.replace(/-/g, "/")}`.trim();
     $("hStage").textContent = L(p, "stage");
   }
   $("hWd").textContent = lang === "zh" ? "週" + T.zh.wd[d - 1] : new Date().toLocaleDateString("en-US", { weekday: "long" });
@@ -620,6 +713,11 @@ function renderPlan() {
 function drawStatus() {
   const box = $("status"); box.textContent = "";
   ["done", "partial", "rest"].forEach(k => { const b = el("button", t().st[k]); b.type = "button"; b.classList.toggle("on", k === status); b.onclick = () => { status = k; drawStatus(); }; box.append(b); });
+  box.hidden = bothParts; $("parts").hidden = !bothParts;
+  [["runSt", () => runSt, v => runSt = v], ["liftSt", () => liftSt, v => liftSt = v]].forEach(([id, get, set]) => {
+    const pb = $(id); pb.textContent = "";
+    ["done", "partial", "none"].forEach(k => { const b = el("button", t().stp[k]); b.type = "button"; b.classList.toggle("on", k === get()); b.onclick = () => { set(k); drawStatus(); }; pb.append(b); });
+  });
   const f = $("fatigue"); f.textContent = "";
   for (let i = 1; i <= 10; i++) { const b = el("button", String(i)); b.type = "button"; b.setAttribute("aria-label", "Fatigue " + i); b.classList.toggle("on", i === fatigue); b.onclick = () => { fatigue = i; drawStatus(); }; f.append(b); }
 }
@@ -651,7 +749,9 @@ function fillForm() {
     $("weight").value = e?.weight ?? ""; $("runKm").value = e?.runKm ?? ""; $("runPace").value = e?.runPace ?? "";
     $("sleep").value = e?.sleep ?? ""; $("cycle").value = e?.cycle ?? ""; $("notes").value = e?.notes ?? "";
     status = e?.status || (ex.length ? "done" : "rest"); fatigue = e?.fatigue ?? null;
+    runSt = e?.runStatus || "done"; liftSt = e?.liftStatus || "done";
   }
+  bothParts = ex.some(isRun) && ex.some(x => !isRun(x));
   const noCycle = /^(true|是|1)$/i.test(String((data.program || {})["隱藏生理期"] ?? ""));
   $("cycleCard").hidden = noCycle; $("cycleCard").parentElement.classList.toggle("one", noCycle);
   if (fresh) { const lw = data.checkins.find(c => c.weight != null && c.date < ds); $("weight").placeholder = lw ? fmt(lw.weight) : "—"; }
@@ -680,12 +780,28 @@ const fitAll = () => document.querySelectorAll(".winput,input.fin").forEach(fit)
 document.querySelectorAll(".winput,input.fin").forEach(i => i.addEventListener("input", () => fit(i)));
 const bump = dlt => { const w = num($("weight").value) ?? (data.checkins.find(c => c.weight != null)?.weight ?? 50); $("weight").value = (Math.round((w + dlt) * 10) / 10).toFixed(1); fit($("weight")); };
 $("wUp").onclick = () => bump(0.1); $("wDn").onclick = () => bump(-0.1);
+const combine = (a, b) => a === "done" && b === "done" ? "done" : (a === "none" && b === "none" ? "rest" : "partial");
+let preOk = false;
 $("form").addEventListener("submit", async ev => {
   ev.preventDefault();
   const date = $("date").value;
+  if (!preOk) {
+    const miss = [];
+    const lw = !$("liftCard").hidden && (!bothParts || liftSt !== "none") && (bothParts ? true : status !== "rest");
+    if (lw && ![...document.querySelectorAll("#lifts .kg")].some(i => i.value)) miss.push(t().preNoLifts);
+    if (!$("notes").value.trim()) miss.push(t().preNoNotes);
+    if (miss.length) {
+      const body = el("div"); body.append(el("h3", t().preH)); miss.forEach(m => body.append(el("p", "・" + m)));
+      const btns = el("div", null, "btns"), back = el("button", t().goBack, "btn ghost"), go = el("button", t().sendAnyway, "btn acc");
+      back.type = go.type = "button"; back.onclick = closeModal; go.onclick = () => { closeModal(); preOk = true; $("form").requestSubmit(); };
+      btns.append(back, go); body.append(btns); openModal(body); return;
+    }
+  }
+  preOk = false;
   const lifts = [...document.querySelectorAll("#lifts .lift")].map(r => ({ ex: r.dataset.ex, kg: num(r.querySelector(".kg").value), reps: num(r.querySelector(".reps").value) })).filter(l => l.kg != null || l.reps != null);
   const pd = planDay || dayOf(date), swap = pd !== dayOf(date) ? `【做週${WDZ[pd - 1]}的課】` : "";
-  const checkin = { date, status, weight: num($("weight").value), fatigue, sleep: num($("sleep").value), cycle: num($("cycle").value), runKm: num($("runKm").value), runPace: $("runPace").value.trim(), lifts, notes: swap + $("notes").value.trim() };
+  const st = bothParts ? combine(runSt, liftSt) : status;
+  const checkin = { date, status: st, runStatus: bothParts ? runSt : "", liftStatus: bothParts ? liftSt : "", weight: num($("weight").value), fatigue, sleep: num($("sleep").value), cycle: num($("cycle").value), runKm: num($("runKm").value), runPace: $("runPace").value.trim(), lifts, notes: swap + $("notes").value.trim() };
   $("saveBtn").disabled = true; $("toast").textContent = t().saving;
   try {
     const r = await api("save", { checkin });
@@ -698,6 +814,63 @@ $("form").addEventListener("submit", async ev => {
     else $("toast").textContent = t().saveFail;
   } catch (e) { $("toast").textContent = t().offline; }
   $("saveBtn").disabled = false;
+});
+
+/* ----- 提示、彈出視窗 ----- */
+const tipsSeen = () => prefs.tips || (prefs.tips = {});
+function openModal(node) { $("mBody").textContent = ""; $("mBody").append(node); $("modal").hidden = false; }
+function closeModal() { $("modal").hidden = true; }
+$("mX").onclick = closeModal;
+$("modal").addEventListener("click", e => { if (e.target === $("modal")) closeModal(); });
+function renderTips() {
+  document.querySelectorAll("[data-tip]").forEach(box => {
+    const id = box.dataset.tip, tx = t().tips[id]; box.textContent = "";
+    if (!tx || tipsSeen()[id]) { box.hidden = true; return; }
+    box.hidden = false;
+    const d = el("div", null, "tip" + (box.classList.contains("intip") ? " in" : ""));
+    d.append(el("b", tx[0]), el("span", tx[1]));
+    const x = el("button", "×", "x"); x.type = "button"; x.setAttribute("aria-label", "Close");
+    x.onclick = () => { tipsSeen()[id] = 1; savePrefs(); renderTips(); };
+    d.append(x); box.append(d);
+  });
+}
+function maybeWelcome() {
+  if (tipsSeen().welcome) return;
+  const body = el("div"); body.append(el("h3", t().welcomeH));
+  const ol = el("ol"); t().welcome.forEach(w => ol.append(el("li", w))); body.append(ol);
+  const btns = el("div", null, "btns"), ok = el("button", t().gotIt, "btn acc"); ok.type = "button";
+  ok.onclick = () => { tipsSeen().welcome = 1; savePrefs(); closeModal(); };
+  btns.append(ok); body.append(btns); openModal(body);
+  $("mX").onclick = () => { tipsSeen().welcome = 1; savePrefs(); closeModal(); $("mX").onclick = closeModal; };
+}
+
+/* ----- 學員資料 ----- */
+const PF = ["gender", "birthYear", "height", "bodyWeight", "pb5k", "pb10k", "pbHalf", "pbFull", "easyPace", "weeklyKm", "strength", "experience", "injuries", "availability", "goal", "other"];
+const skipProfile = () => { try { return sessionStorage.getItem("pfLater") === "1"; } catch (e) { return false; } };
+function fillProfile() {
+  [["f_gender", t().gender], ["f_strength", t().strengthOpt]].forEach(([id, map]) => {
+    $(id).querySelectorAll("option[data-o]").forEach(o => { o.value = o.dataset.o; o.textContent = map[o.dataset.o]; });
+  });
+  const p = data.profile || {};
+  PF.forEach(k => { $("f_" + k).value = p[k] ?? ""; });
+  $("pToast").textContent = "";
+  $("pLater").hidden = !!data.profile;
+}
+$("pLater").onclick = () => { try { sessionStorage.setItem("pfLater", "1"); } catch (e) {} show("home"); maybeWelcome(); };
+$("mEditProf").onclick = () => show("prof");
+$("pform").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const profile = {}; PF.forEach(k => profile[k] = String($("f_" + k).value || "").trim());
+  $("pSave").disabled = true; $("pToast").textContent = t().saving;
+  try {
+    const r = await api("profile", { profile });
+    if (r.ok) {
+      const first = !data.profile; data.profile = r.profile || profile; $("pToast").textContent = t().profSaved;
+      renderHome(); renderMe(); setTimeout(() => { show(first ? "home" : "me"); if (first) maybeWelcome(); }, 600);
+    } else if (["bad_token", "expired"].includes(r.error)) showGate(t().signInAgain);
+    else $("pToast").textContent = t().saveFail;
+  } catch (e) { $("pToast").textContent = t().offline; }
+  $("pSave").disabled = false;
 });
 
 /* ----- progress ----- */
@@ -725,7 +898,7 @@ function renderProgress() {
   data.checkins.slice(0, 7).forEach(c => {
     const r = el("div", null, "rec");
     r.append(el("span", c.date.slice(5).replace("-", "/"), "up"));
-    r.append(el("span", [t().st[c.status] || "", c.planDay !== dayOf(c.date) ? t().swapTag(wdName(c.planDay)) : "", c.runKm ? c.runKm + " km" : "", c.notes || ""].filter(Boolean).join(" · ")));
+    r.append(el("span", [c.runStatus || c.liftStatus ? `${t().runPart}${t().stp[c.runStatus] || "—"}・${t().liftPart}${t().stp[c.liftStatus] || "—"}` : (t().st[c.status] || ""), c.planDay !== dayOf(c.date) ? t().swapTag(wdName(c.planDay)) : "", c.runKm ? c.runKm + " km" : "", c.notes || ""].filter(Boolean).join(" · ")));
     r.append(el("span", c.weight != null ? fmt(c.weight) + " kg" : "", "mut"));
     rec.append(r);
   });
@@ -761,6 +934,12 @@ function renderMe() {
   const seg = (id, labels, cur, fn) => { const b = $(id); b.textContent = ""; labels.forEach((l, i) => { const x = el("button", l); x.type = "button"; x.classList.toggle("on", i === cur); x.onclick = () => fn(i); b.append(x); }); };
   seg("mLang", t().langs, lang === "zh" ? 0 : 1, i => setLang(i ? "en" : "zh"));
   seg("mTheme", t().themes, document.documentElement.dataset.theme === "dark" ? 0 : 1, i => setTheme(i ? "light" : "dark"));
+  const pf = data.profile, box = $("mProfile"); box.textContent = "";
+  if (!pf) box.append(t().profEmpty);
+  else {
+    const bits = [pf.height && pf.height + " cm", pf.bodyWeight && pf.bodyWeight + " kg", pf.pbHalf && t().fHalf + " " + pf.pbHalf, pf.pbFull && t().fFull + " " + pf.pbFull, pf.easyPace && t().fEasy + " " + pf.easyPace].filter(Boolean);
+    box.append(bits.join(" · ") || "✓");
+  }
   $("signOut").hidden = DEMO;
 }
 $("signOut").onclick = () => {

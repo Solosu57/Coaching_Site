@@ -469,7 +469,7 @@ function readSwap(c) {
 }
 const wdName = d => lang === "zh" ? WDZ[d - 1] : T.en.wdLong[d - 1];
 
-let prefs = {}; try { prefs = JSON.parse(localStorage.getItem("prefs") || "{}"); } catch (e) {}
+let prefs = {}; try { prefs = JSON.parse(localStorage.getItem("prefs") || "{}"); } catch (e) { try { prefs = JSON.parse(sessionStorage.getItem("prefs") || "{}"); } catch (e2) {} }
 let lang = prefs.lang === "en" ? "en" : "zh";
 const t = () => T[lang];
 /* 課表文字可按週寫：「第1週 2×8｜第2週 3×8」，依學員開始日期只顯示這週那段 */
@@ -487,7 +487,7 @@ function pickWeek(txt) {
   return best ?? first ?? s;
 }
 const L = (o, base) => o ? pickWeek(o[base + (lang === "zh" ? "Zh" : "En")] || o[base + (lang === "zh" ? "En" : "Zh")] || "") : "";
-const savePrefs = () => { try { localStorage.setItem("prefs", JSON.stringify(prefs)); } catch (e) {} };
+const savePrefs = () => { const v = JSON.stringify(prefs); try { localStorage.setItem("prefs", v); } catch (e) { try { sessionStorage.setItem("prefs", v); } catch (e2) {} } };
 
 let token = null, data = null, view = "home", viewDay = dayOf(ymd(new Date())), status = "done", runSt = "done", liftSt = "done", bothParts = false, fatigue = null, range = 0, planDay = null, presetDay = null;
 const openEx = new Set();
@@ -591,10 +591,10 @@ function todayPlan() {
   const today = ymd(new Date()), d = dayOf(today);
   const logged = data.checkins.find(c => c.date === today);
   if (logged) return logged.planDay;
-  const ws = weekStart(), done = doneWeek(today);
-  if (!done.has(d)) return d;
-  const moved = data.checkins.find(c => c.date >= ws && c.date < today && c.planDay === d && c.planDay !== dayOf(c.date));
-  if (moved) { const w = dayOf(moved.date); if (!done.has(w) && exFor(w).length) return w; }
+  const ws = weekStart(), wk = data.checkins.filter(c => c.date >= ws && c.date < today);
+  /* 今天的課這週已經被拿到前面做掉（包括把休息日提前），就換成被對調的那天 */
+  const moved = wk.find(c => c.planDay === d && c.planDay !== dayOf(c.date));
+  if (moved) { const w = dayOf(moved.date); if (!wk.some(c => c.planDay === w) && exFor(w).length) return w; }
   return d;
 }
 const liftName = key => { const [en, zh] = String(key).split(" · "); return lang === "zh" ? (zh || en) : en; };

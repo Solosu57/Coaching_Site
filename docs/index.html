@@ -385,7 +385,21 @@ const wdName = d => lang === "zh" ? WDZ[d - 1] : T.en.wdLong[d - 1];
 let prefs = {}; try { prefs = JSON.parse(localStorage.getItem("prefs") || "{}"); } catch (e) {}
 let lang = prefs.lang === "en" ? "en" : "zh";
 const t = () => T[lang];
-const L = (o, base) => o ? (o[base + (lang === "zh" ? "Zh" : "En")] || o[base + (lang === "zh" ? "En" : "Zh")] || "") : "";
+/* 課表文字可按週寫：「第1週 2×8｜第2週 3×8」，依學員開始日期只顯示這週那段 */
+function curWeek() {
+  const sd = data && data.student && data.student.startDate;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(sd || ""))) return 1;
+  const mon = s => { const d = parse(s); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; };
+  return Math.max(1, Math.round((mon(ymd(new Date())) - mon(sd)) / 6048e5) + 1);
+}
+function pickWeek(txt) {
+  const s = String(txt || "");
+  if (!s.includes("｜") || !/第\s*\d+\s*週/.test(s)) return s;
+  const w = curWeek(); let best = null, bn = -1, first = null;
+  s.split("｜").forEach(p => { const m = /^\s*第\s*(\d+)\s*週\s*(.*)$/.exec(p); if (!m) return; const n = +m[1]; if (first === null) first = m[2].trim(); if (n <= w && n > bn) { bn = n; best = m[2].trim(); } });
+  return best ?? first ?? s;
+}
+const L = (o, base) => o ? pickWeek(o[base + (lang === "zh" ? "Zh" : "En")] || o[base + (lang === "zh" ? "En" : "Zh")] || "") : "";
 const savePrefs = () => { try { localStorage.setItem("prefs", JSON.stringify(prefs)); } catch (e) {} };
 
 let token = null, data = null, view = "home", viewDay = dayOf(ymd(new Date())), status = "done", fatigue = null, range = 0, planDay = null, presetDay = null;

@@ -120,7 +120,7 @@ function bootstrap_(student) {
     .filter(f => String(f.email).trim().toLowerCase() === email && truthy_(f.publish))
     .sort((a, b) => a.week < b.week ? 1 : -1)[0];
   return {
-    student: { name: student.name, email: email },
+    student: { name: student.name, email: email, startDate: student.startDate || '' },
     program: strip_(program), days, exercises, videos, checkins,
     feedback: fb ? { week: fb.week, textZh: fb.textZh || fb.text || '', textEn: fb.textEn || '' } : null
   };
@@ -162,5 +162,6 @@ function saveCheckin_(student, c) {
   } finally {
     lock.releaseLock();
   }
+  try { refreshOverview_(); } catch (e) { console.error(e); }
   return { saved: date };
 }

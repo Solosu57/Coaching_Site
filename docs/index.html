@@ -603,8 +603,8 @@ async function load() {
     $("date").value = ymd(new Date());
     renderAll();
     const h = location.hash.slice(1);
-    if (!data.profile && !skipProfile()) { show("prof"); return; }
     if (h === "coach" && data.coach) { show("coach"); return; }
+    if (!data.profile && !skipProfile() && !data.coach) { show("prof"); return; }
     show(["plan", "log", "progress", "me"].includes(h) ? h : "home");
     maybeWelcome();
   } catch (e) { showGate(t().offline); }

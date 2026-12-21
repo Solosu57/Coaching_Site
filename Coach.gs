@@ -107,6 +107,7 @@ function weekReport_(st, mon, today, ctx) {
     name: st.name || email, email: email, programId: pid, programTitle: prog.titleZh || pid, week: week, maxWeek: maxWeek,
     showDate: prog.showDate || '', showZh: prog.showZh || '', daysToShow: prog.showDate ? Math.ceil((ms_(prog.showDate) - ms_(today)) / 864e5) : null,
     days: days, done: done, full: full, train: train.length, km: r1_(km), w7: r1_(w7), wPrev: r1_(wPrev), fat: r1_(fat), maxFat: maxFat, slp: r1_(slp),
+    due: days.filter(function (x) { return x.train && (x.date < today || x.c); }).length, weekOver: sun <= today,
     missedDays: missedDays, painNotes: painNotes, prs: prs, last: last, flags: flags, care: care,
     swaps: wk.filter(function (c) { return c.planDay !== dow_(c.date); }).length,
     profile: pf ? { pbHalf: pf.pbHalf || '', pbFull: pf.pbFull || '', injuries: pf.injuries || '', goal: pf.goal || '' } : null,
@@ -121,15 +122,17 @@ function weekReport_(st, mon, today, ctx) {
 function draftFeedback_(r, mon, today) {
   const L = [], first = String(r.name).replace(/（.*?）|\(.*?\)/g, '');
   const sunPassed = addDays_(mon, 6) <= today;
-  const ratio = r.train ? r.done / r.train : 0;
+  const due = r.weekOver ? r.train : Math.max(r.due, r.done), ratio = due ? r.done / due : 1;
+  const cnt = (r.weekOver ? '這週完成 ' : '這週到目前完成 ') + r.done + '/' + due;
   const wdNames = function (arr) { return arr.map(function (d) { return '週' + WDZ_[d - 1]; }).join('、'); };
 
   // 開場
   if (!r.last || r.done === 0) L.push(first + '，這週都沒看到你的回報，還好嗎？是太忙還是身體不舒服？練了沒回報也跟我說一聲，我才知道怎麼幫你調。');
-  else if (r.full >= r.train && r.train) L.push(first + '，這週課表全部完成，很穩 👍');
-  else if (ratio >= 0.7) L.push(first + '，這週完成 ' + r.done + '/' + r.train + '，整體很不錯。');
-  else if (ratio >= 0.4) L.push(first + '，這週完成 ' + r.done + '/' + r.train + '，有幾天沒練到，沒關係，我們一起把節奏抓回來。');
-  else L.push(first + '，這週只完成 ' + r.done + '/' + r.train + '，是不是最近比較忙或比較累？跟我說一下狀況，課表可以一起調。');
+  else if (r.weekOver && r.full >= r.train && r.train) L.push(first + '，這週課表全部完成，很穩 👍');
+  else if (!r.weekOver && ratio >= 1) L.push(first + '，' + cnt + '，進度都有跟上 👍');
+  else if (ratio >= 0.7) L.push(first + '，' + cnt + '，整體很不錯。');
+  else if (ratio >= 0.4) L.push(first + '，' + cnt + '，有幾天沒練到，沒關係，我們一起把節奏抓回來。');
+  else L.push(first + '，' + cnt + '，是不是最近比較忙或比較累？跟我說一下狀況，課表可以一起調。');
 
   // 關心
   if (r.painNotes.length) {

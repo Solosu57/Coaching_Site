@@ -84,6 +84,13 @@ function refreshOverview_() {
 
     // 需要注意
     const flags = [];
+    // 課表按週寫到第幾週（沒寫「第N週」的課表不檢查）
+    let maxWeek = 0;
+    days.concat(exs).filter(function (x) { return String(x.programId) === pid; }).forEach(function (x) {
+      Object.keys(x).forEach(function (k) { String(x[k]).replace(/第\s*(\d+)\s*週/g, function (_, n) { maxWeek = Math.max(maxWeek, Number(n)); return _; }); });
+    });
+    if (maxWeek && week > maxWeek) flags.push('課表該更新了（只排到第 ' + maxWeek + ' 週）');
+    else if (maxWeek && week === maxWeek) flags.push('下週課表還沒排');
     const missed = train.filter(function (d) { const ds = addDays_(mon, d - 1); return ds < today && !wk.some(function (c) { return c.date === ds; }); }).length;
     if (missed >= 2) flags.push('本週 ' + missed + ' 天未回報');
     if (wk.some(function (c) { return c.fatigue >= 8; })) flags.push('疲勞 ≥ 8');

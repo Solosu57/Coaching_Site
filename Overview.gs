@@ -146,6 +146,7 @@ function refreshOverview_() {
   if (summary.length) {
     sh.getRange(r, 1, summary.length, W).setValues(summary).setVerticalAlignment('top');
     sh.getRange(r, W, summary.length, 1).setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
+    sh.setRowHeightsForced(r, summary.length, 28);
     summary.forEach(function (s, i) { if (s[9] !== '正常') sh.getRange(r + i, 10).setFontColor('#B3261E').setFontWeight('bold'); });
     r += summary.length;
   }

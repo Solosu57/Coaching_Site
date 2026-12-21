@@ -14,6 +14,9 @@
 const SHEET_ID = '1Vtc-u3EAwPI77TxvC_lahvdryRIa03bDVgbWIjvIZEs';
 function ss_() { return SpreadsheetApp.openById(SHEET_ID); }
 
+/** 教練帳號：可以看教練後台、寫回饋。 */
+const COACH_EMAILS = ['wuchien57@gmail.com'];
+
 const CLIENT_ID = '154166892882-v9e9pc30e1jv24b5fc1vacc4nes31401.apps.googleusercontent.com';
 const TZ = 'Asia/Taipei';
 
@@ -48,9 +51,18 @@ function doPost(e) {
   try {
     const req = JSON.parse(e.postData.contents);
     const email = verifyToken_(req.token);
+    const isCoach = COACH_EMAILS.indexOf(email) >= 0;
+    if (String(req.action).indexOf('coach') === 0) {
+      if (!isCoach) throw new Error('forbidden');
+      if (req.action === 'coachWeek') out = coachWeek_(req.week);
+      else if (req.action === 'coachFeedback') out = coachFeedback_(req.feedback || {});
+      else throw new Error('bad_action');
+      out.ok = true;
+      return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+    }
     const student = findStudent_(email);
-    if (!student) throw new Error('not_enrolled');
-    if (req.action === 'bootstrap') out = bootstrap_(student);
+    if (!student && !(isCoach && req.action === 'bootstrap')) throw new Error('not_enrolled');
+    if (req.action === 'bootstrap') { out = student ? bootstrap_(student) : { student: null }; out.coach = isCoach; }
     else if (req.action === 'save') out = saveCheckin_(student, req.checkin || {});
     else if (req.action === 'profile') out = saveProfile_(student, req.profile || {});
     else throw new Error('bad_action');

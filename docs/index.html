@@ -98,6 +98,37 @@ h1{font-size:26px}h2{font-size:17px}
 .rpe td:first-child{font-weight:600;white-space:nowrap;width:56px}
 .rpe tr.hl td{background:var(--c2)}
 .rpebtn{display:inline-block;margin-top:12px;border:0;background:var(--c2);color:var(--tx);border-radius:99px;padding:8px 14px;font:inherit;font-size:14px}
+.app.wide{max-width:980px}
+.cw{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 12px}
+.cw button{border:0;background:var(--c2);color:var(--tx);border-radius:50%;width:36px;height:36px;font-size:18px}
+.cw span{font-weight:600;min-width:150px;text-align:center}
+.cstats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.cstats div{background:var(--c1);border-radius:14px;padding:8px 12px;font-size:13px;color:var(--mu)}
+.cstats b{display:block;font-size:20px;color:var(--tx)}
+.clist{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+@media (min-width:760px){.clist{grid-template-columns:1fr 1fr}}
+.cc{background:var(--c1);border-radius:var(--r);padding:16px;border-left:5px solid transparent}
+.cc.care{border-left-color:#D9634F}
+.cc .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.cc .nm{font-size:18px;font-weight:600}
+.cc .sub{font-size:13px;color:var(--mu);margin-top:2px}
+.chip{font-size:12px;padding:3px 10px;border-radius:99px;white-space:nowrap;background:var(--c2)}
+.chip.red{background:#F6D9D3;color:#8C2A1C}.chip.ok{background:#DCEBD5;color:#2F5A2A}.chip.pub{background:var(--ac);color:var(--ai)}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px}
+.strip div{border-radius:8px;text-align:center;font-size:12px;padding:6px 0 4px;background:var(--c2);color:var(--mu);position:relative}
+.strip .done{background:#8CC084;color:#1F3A1C}.strip .partial{background:#EFD27A;color:#4A3B10}.strip .missed{background:#E7907F;color:#5A1C12}
+.strip .rest,.strip .off{background:var(--c2)}.strip .today{outline:2px solid var(--ac)}.strip .future{opacity:.5}
+.strip i{display:block;font-style:normal;font-size:10px;margin-top:1px;opacity:.85}
+.mets{font-size:13px;color:var(--tx);margin-top:10px;line-height:1.7}
+.flags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.cc details{margin-top:10px;font-size:13px}
+.cc summary{cursor:pointer;color:var(--mu)}
+.cc .dl div{padding:6px 0;border-top:1px solid var(--line);line-height:1.6}
+.cc textarea{width:100%;min-height:150px;border:0;border-radius:12px;background:var(--bg);color:var(--tx);padding:12px;font:inherit;font-size:14px;line-height:1.7;margin-top:12px;resize:vertical}
+.cbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.cbtns button{border:0;border-radius:99px;padding:9px 14px;font:inherit;font-size:13px;background:var(--c2);color:var(--tx)}
+.cbtns button.acc{background:var(--ac);color:var(--ai);font-weight:600}
+.cmsg{font-size:12px;color:var(--up);margin-top:6px;min-height:16px}
 .plb{font-size:13px;color:var(--mu);margin:12px 0 6px}
 .pf label{display:block;font-size:13px;color:var(--mu);margin:14px 0 6px}
 .pf input,.pf textarea,.pf select{width:100%;border:0;border-radius:12px;background:var(--c2);color:var(--tx);padding:11px 12px;font:inherit;font-size:15px}
@@ -352,6 +383,16 @@ svg.chart{display:block;width:100%;height:150px;margin-top:10px}
     </form>
   </section>
 
+  <!-- 教練後台 -->
+  <section id="coach" hidden>
+    <div class="bar"><button type="button" class="ic" id="cBack" aria-label="Back">‹</button><span class="ttl">教練後台</span><button type="button" class="ic" id="cReload" aria-label="Reload">↻</button></div>
+    <div class="cw"><button type="button" id="cPrev" aria-label="上一週">‹</button><span id="cWeek"></span><button type="button" id="cNext" aria-label="下一週">›</button></div>
+    <div class="cstats" id="cStats"></div>
+    <div class="seg mini" id="cFilter"></div>
+    <div class="mut sm" id="cMsg" style="margin-top:10px"></div>
+    <div class="clist" id="cList"></div>
+  </section>
+
   <section id="me" hidden>
     <div class="bar"><h1 data-t="me"></h1></div>
     <div class="card row" style="justify-content:flex-start;gap:14px">
@@ -364,6 +405,7 @@ svg.chart{display:block;width:100%;height:150px;margin-top:10px}
       <div class="set"><span data-t="language"></span><div class="seg" id="mLang"></div></div>
       <div class="set" style="border-top:1px solid var(--line)"><span data-t="theme"></span><div class="seg" id="mTheme"></div></div>
     </div>
+    <button class="btn acc" id="toCoach" style="margin-top:16px" hidden>教練後台</button>
     <button class="btn ghost" id="signOut" style="margin-top:16px" data-t="signOut"></button>
   </section>
 </div>
@@ -541,7 +583,7 @@ document.addEventListener("click", e => {
 /* ----- sign in ----- */
 function signedIn(cred) { token = cred; try { sessionStorage.setItem("idt", cred); } catch (e) {} load(); }
 function showGate(msg) {
-  ["home", "plan", "log", "progress", "me", "prof"].forEach(v => $(v).hidden = true);
+  ["home", "plan", "log", "progress", "me", "prof", "coach"].forEach(v => $(v).hidden = true);
   $("nav").hidden = true; $("fade").hidden = true; $("gate").hidden = false; $("gateMsg").textContent = msg || "";
 }
 async function load() {
@@ -554,6 +596,7 @@ async function load() {
       return;
     }
     data = res;
+    if (!data.student) { $("gate").hidden = true; $("cBack").hidden = true; show("coach"); return; }
     data.checkins = (data.checkins || []).map(c => Object.assign({}, c, { weight: num(c.weight), fatigue: num(c.fatigue), sleep: num(c.sleep), cycle: num(c.cycle), runKm: num(c.runKm), lifts: Array.isArray(c.lifts) ? c.lifts : [] })).map(readSwap)
       .sort((a, b) => a.date < b.date ? 1 : -1);
     $("gate").hidden = true;
@@ -561,6 +604,7 @@ async function load() {
     renderAll();
     const h = location.hash.slice(1);
     if (!data.profile && !skipProfile()) { show("prof"); return; }
+    if (h === "coach" && data.coach) { show("coach"); return; }
     show(["plan", "log", "progress", "me"].includes(h) ? h : "home");
     maybeWelcome();
   } catch (e) { showGate(t().offline); }
@@ -569,9 +613,10 @@ async function load() {
 /* ----- navigation ----- */
 function show(v) {
   view = v;
-  ["home", "plan", "log", "progress", "me", "prof"].forEach(x => $(x).hidden = x !== v);
-  const form = v === "log" || v === "prof";
-  $("nav").hidden = form; $("fade").hidden = form; $("app").classList.toggle("form", form);
+  ["home", "plan", "log", "progress", "me", "prof", "coach"].forEach(x => $(x).hidden = x !== v);
+  const form = v === "log" || v === "prof" || v === "coach";
+  $("nav").hidden = form; $("fade").hidden = form; $("app").classList.toggle("form", form); $("app").classList.toggle("wide", v === "coach");
+  if (v === "coach" && !coachData) loadCoach();
   document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
   if (v === "progress") drawChart();
   if (v === "log") fillForm();
@@ -916,6 +961,98 @@ $("pform").addEventListener("submit", async ev => {
   $("pSave").disabled = false;
 });
 
+/* ----- 教練後台 ----- */
+let coachData = null, coachWeek = null, coachFilter = "all";
+const CST = { done: "完成", partial: "部分", rest: "休息", missed: "沒回報", future: "", today: "今天", off: "休" };
+async function loadCoach(week) {
+  $("cMsg").textContent = "載入中…"; $("cList").textContent = "";
+  try {
+    const r = await api("coachWeek", { week: week || coachWeek || "" });
+    if (!r.ok) { $("cMsg").textContent = r.error === "forbidden" ? "這個帳號不是教練帳號。" : (["bad_token", "expired"].includes(r.error) ? (showGate(t().signInAgain), "") : "載入失敗，請稍後再試。"); return; }
+    coachData = r; coachWeek = r.week; $("cMsg").textContent = ""; renderCoach();
+  } catch (e) { $("cMsg").textContent = t().offline; }
+}
+const shiftWeek = (w, n) => { const d = parse(w); d.setDate(d.getDate() + 7 * n); return ymd(d); };
+$("cPrev").onclick = () => loadCoach(shiftWeek(coachWeek, -1));
+$("cNext").onclick = () => loadCoach(shiftWeek(coachWeek, 1));
+$("cReload").onclick = () => loadCoach(coachWeek);
+$("cBack").onclick = () => show("me");
+$("toCoach").onclick = () => show("coach");
+async function copyText(txt, msgEl) {
+  try { await navigator.clipboard.writeText(txt); msgEl.textContent = "已複製"; }
+  catch (e) { const ta = el("textarea"); ta.value = txt; document.body.append(ta); ta.select(); try { document.execCommand("copy"); msgEl.textContent = "已複製"; } catch (e2) { msgEl.textContent = "請長按文字自行複製"; } ta.remove(); }
+}
+function renderCoach() {
+  const R = coachData.reports, sun = shiftWeek(coachData.week, 1); const end = parse(sun); end.setDate(end.getDate() - 1);
+  $("cWeek").textContent = `${dateLabel(coachData.week)} – ${dateLabel(ymd(end))}`;
+  renderStats();
+  const f = $("cFilter"); f.textContent = "";
+  [["all", "全部"], ["care", "需要關心"], ["todo", "還沒發布回饋"]].forEach(([k, l]) => { const b = el("button", l); b.type = "button"; b.classList.toggle("on", k === coachFilter); b.onclick = () => { coachFilter = k; renderCoach(); }; f.append(b); });
+  const list = $("cList"); list.textContent = "";
+  const shown = R.filter(r => coachFilter === "all" || (coachFilter === "care" ? r.care : !(r.feedback && r.feedback.publish)));
+  if (!shown.length) list.append(el("p", "沒有符合的學員。", "mut sm"));
+  shown.forEach(r => list.append(coachCard(r)));
+}
+function renderStats() {
+  const R = coachData.reports;
+  const care = R.filter(r => r.care).length, pub = R.filter(r => r.feedback && r.feedback.publish).length;
+  const st = $("cStats"); st.textContent = "";
+  [["學員", R.length], ["需要關心", care], ["全部完成", R.filter(r => r.train && r.full >= r.train).length], ["回饋已發布", pub + "/" + R.length]].forEach(([a, b]) => { const d = el("div"); d.append(el("b", String(b)), a); st.append(d); });
+}
+function coachCard(r) {
+  const c = el("article", null, "cc" + (r.care ? " care" : ""));
+  const top = el("div", null, "top"), left = el("div");
+  left.append(el("div", r.name, "nm"), el("div", `${r.programTitle} · 第 ${r.week} 週` + (r.daysToShow != null && r.daysToShow >= 0 ? ` · 比賽倒數 ${r.daysToShow} 天` : ""), "sub"));
+  const chips = el("div"); chips.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end";
+  chips.append(el("span", r.care ? "需要關心" : "正常", "chip " + (r.care ? "red" : "ok")));
+  if (r.feedback && r.feedback.publish) chips.append(el("span", "已發布", "chip pub"));
+  else if (r.feedback) chips.append(el("span", "草稿", "chip"));
+  top.append(left, chips); c.append(top);
+  const strip = el("div", null, "strip");
+  r.days.forEach(x => { const d = el("div", null, x.state); d.title = x.title; d.append("週" + WDZ[x.d - 1]); d.append(el("i", (x.c && x.c.swapTo ? "↔" : "") + (CST[x.state] || ""))); strip.append(d); });
+  c.append(strip);
+  const w = r.w7 == null ? "—" : r.w7 + " kg" + (r.wPrev != null ? `（${r.w7 - r.wPrev >= 0 ? "+" : ""}${(Math.round((r.w7 - r.wPrev) * 10) / 10).toFixed(1)}）` : "");
+  c.append(el("div", `完成 ${r.done}/${r.train} · 跑量 ${r.km} km · 體重 ${w} · 疲勞 ${r.fat ?? "—"} · 睡眠 ${r.slp ?? "—"}`, "mets"));
+  if (r.flags.length) { const fl = el("div", null, "flags"); r.flags.forEach(x => fl.append(el("span", x, "chip red"))); c.append(fl); }
+  const det = el("details"); det.append(el("summary", "看每天明細"));
+  const dl = el("div", null, "dl");
+  r.days.forEach(x => {
+    const k = x.c, row = el("div");
+    const parts = [`週${WDZ[x.d - 1]} ${dateLabel(x.date)}｜${x.title}`];
+    if (k) {
+      parts.push(k.runStatus || k.liftStatus ? `跑步${t().stp[k.runStatus] || "—"}・重訓${t().stp[k.liftStatus] || "—"}` : (t().st[k.status] || ""));
+      if (k.swapTo) parts.push(`做週${WDZ[k.swapTo - 1]}的課`);
+      if (k.runKm) parts.push(`${k.runKm} km${k.runPace ? " @" + k.runPace : ""}`);
+      if (k.liftsText) parts.push(k.liftsText);
+      if (k.fatigue != null) parts.push(`疲勞 ${k.fatigue}`);
+      if (k.sleep != null) parts.push(`睡 ${k.sleep}h`);
+      if (k.notes) parts.push(`「${k.notes}」`);
+    } else parts.push(CST[x.state] || "—");
+    row.textContent = parts.join(" · "); dl.append(row);
+  });
+  if (r.profile) dl.append(el("div", `學員資料：半馬 ${r.profile.pbHalf || "—"}、全馬 ${r.profile.pbFull || "—"}、傷病 ${r.profile.injuries || "—"}、目標 ${r.profile.goal || "—"}`));
+  det.append(dl); c.append(det);
+  const ta = el("textarea"); ta.value = r.feedback ? r.feedback.text : r.draft; ta.setAttribute("aria-label", r.name + " 的回饋"); c.append(ta);
+  const msg = el("div", null, "cmsg");
+  const btns = el("div", null, "cbtns");
+  const mk = (label, cls, fn) => { const b = el("button", label, cls || ""); b.type = "button"; b.onclick = fn; btns.append(b); return b; };
+  const save = async publish => {
+    msg.textContent = "儲存中…";
+    try {
+      const res = await api("coachFeedback", { feedback: { email: r.email, week: coachData.week, text: ta.value.trim(), publish } });
+      if (res.ok) { r.feedback = { text: ta.value.trim(), publish }; msg.textContent = publish ? "已發布，學員首頁看得到" : "草稿已存"; const nc = coachCard(r); c.replaceWith(nc); nc.querySelector(".cmsg").textContent = msg.textContent; renderStats(); }
+      else msg.textContent = "儲存失敗：" + res.error;
+    } catch (e) { msg.textContent = t().offline; }
+  };
+  mk(r.feedback && r.feedback.publish ? "更新發布" : "發布給學員", "acc", () => save(true));
+  mk("存草稿", "", () => save(false));
+  mk("複製回饋", "", () => copyText(ta.value, msg));
+  mk("重新產生草稿", "", () => { ta.value = r.draft; msg.textContent = "已換成自動草稿（還沒儲存）"; });
+  mk("複製給 Claude 的摘要", "", () => copyText(r.summary, msg));
+  c.append(btns, msg);
+  return c;
+}
+
 /* ----- progress ----- */
 function renderProgress() {
   const fb = data.feedback; $("gFb").hidden = !fbText(fb);
@@ -983,7 +1120,7 @@ function renderMe() {
     const bits = [pf.height && pf.height + " cm", pf.bodyWeight && pf.bodyWeight + " kg", pf.pbHalf && t().fHalf + " " + pf.pbHalf, pf.pbFull && t().fFull + " " + pf.pbFull, pf.easyPace && t().fEasy + " " + pf.easyPace].filter(Boolean);
     box.append(bits.join(" · ") || "✓");
   }
-  $("signOut").hidden = DEMO;
+  $("signOut").hidden = DEMO; $("toCoach").hidden = !data.coach;
 }
 $("signOut").onclick = () => {
   try { sessionStorage.removeItem("idt"); } catch (e) {}

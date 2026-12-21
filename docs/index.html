@@ -78,7 +78,7 @@ h1{font-size:26px}h2{font-size:17px}
 .tip .x{position:absolute;top:6px;right:6px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(0,0,0,.08);color:inherit;font-size:16px;line-height:30px;padding:0}
 .tip.in{margin:0 0 12px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
-.modal .box{background:var(--bg);color:var(--tx);border-radius:22px;max-width:400px;width:100%;padding:22px 20px 18px;position:relative;max-height:88vh;overflow:auto}
+.modal .box{text-align:left;background:var(--bg);color:var(--tx);border-radius:22px;max-width:400px;width:100%;padding:22px 20px 18px;position:relative;max-height:88vh;overflow:auto}
 .modal h3{margin:0 30px 10px 0;font-size:19px}
 .modal ol{margin:6px 0 0;padding-left:20px;line-height:1.75;font-size:15px}
 .modal p{font-size:15px;line-height:1.7;margin:6px 0}
@@ -398,7 +398,7 @@ const T = {
     fStrength: "重訓經驗", strengthOpt: { s0: "幾乎沒有", s1: "偶爾練", s2: "規律練不到 1 年", s3: "規律練 1 年以上" },
     fExp: "運動和比賽經歷", fExpPh: "例如：跑步 5 年、全馬 3 場、沒比過 HYROX", fInj: "傷病或身體狀況", fInjPh: "以前受過的傷、現在會痛的地方；沒有就寫「無」",
     fAvail: "可以練的時間", fAvailPh: "例如：平日晚上 7 點後，週末都可以", fGoal: "目標", fGoalPh: "例如：HYROX 雙人賽 1 小時內完賽", fOther: "其他想讓教練知道的",
-    profSave: "送出資料", later: "之後再填", profSaved: "已儲存，謝謝！", myProfile: "我的資料", edit: "修改", profEmpty: "還沒填。", profBanner: "還沒填學員資料，點這裡填一下（約 2 分鐘）", swapped: w => `對調：今天做週${w}的課，教練會在試算表看到`, swapHome: w => `對調 · 週${w}的課`, swapTag: w => `做週${w}的課`,
+    profSave: "送出資料", pick: "請選擇", later: "之後再填", profSaved: "已儲存，謝謝！", myProfile: "我的資料", edit: "修改", profEmpty: "還沒填。", profBanner: "還沒填學員資料，點這裡填一下（約 2 分鐘）", swapped: w => `對調：今天做週${w}的課，教練會在試算表看到`, swapHome: w => `對調 · 週${w}的課`, swapTag: w => `做週${w}的課`,
     checkin: "今日回報", weight: "早上空腹體重", avgHint: v => `7 天平均 ${v} kg`, session: "今天的訓練",
     st: { done: "完成", partial: "部分完成", rest: "休息" },
     lifts: "主要動作 · 最好的一組（kg × 下）", run: "跑步 · 距離與配速", fatigue: "疲勞程度（1 很有精神，10 很累）",
@@ -433,7 +433,7 @@ const T = {
     fStrength: "Strength training", strengthOpt: { s0: "Almost none", s1: "Now and then", s2: "Regular, under 1 year", s3: "Regular, 1 year+" },
     fExp: "Sport and race history", fExpPh: "e.g. running 5 years, 3 marathons, no HYROX yet", fInj: "Injuries or health notes", fInjPh: "Past injuries, anything that hurts now; write none if none",
     fAvail: "When you can train", fAvailPh: "e.g. weekday evenings after 7, weekends", fGoal: "Goal", fGoalPh: "e.g. HYROX doubles under 1 hour", fOther: "Anything else for your coach",
-    profSave: "Save", later: "Later", profSaved: "Saved. Thanks!", myProfile: "About me", edit: "Edit", profEmpty: "Not filled in yet.", profBanner: "Tell your coach about you (about 2 minutes)", swapped: w => `Swapped: doing ${w}'s session today. Your coach will see this.`, swapHome: w => `Swapped · ${w}'s session`, swapTag: w => `${w}'s session`,
+    profSave: "Save", pick: "Choose", later: "Later", profSaved: "Saved. Thanks!", myProfile: "About me", edit: "Edit", profEmpty: "Not filled in yet.", profBanner: "Tell your coach about you (about 2 minutes)", swapped: w => `Swapped: doing ${w}'s session today. Your coach will see this.`, swapHome: w => `Swapped · ${w}'s session`, swapTag: w => `${w}'s session`,
     checkin: "Check-in", weight: "Morning weight, fasted", avgHint: v => `7-day average ${v} kg`, session: "Today's session",
     st: { done: "Done", partial: "Partial", rest: "Rest" },
     lifts: "Key lifts · best set (kg × reps)", run: "Run · distance and pace", fatigue: "Fatigue (1 = fresh, 10 = exhausted)",
@@ -849,6 +849,7 @@ const PF = ["gender", "birthYear", "height", "bodyWeight", "pb5k", "pb10k", "pbH
 const skipProfile = () => { try { return sessionStorage.getItem("pfLater") === "1"; } catch (e) { return false; } };
 function fillProfile() {
   [["f_gender", t().gender], ["f_strength", t().strengthOpt]].forEach(([id, map]) => {
+    $(id).querySelector('option[value=""]').textContent = t().pick;
     $(id).querySelectorAll("option[data-o]").forEach(o => { o.value = o.dataset.o; o.textContent = map[o.dataset.o]; });
   });
   const p = data.profile || {};

@@ -208,6 +208,21 @@ details[open] summary .chev{transform:rotate(180deg)}
 .step button{width:44px;height:44px;border-radius:50%;border:0;background:var(--c2);font-size:20px}
 .step button:first-child{background:var(--ac);color:var(--ai)}
 .lift{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.liftx{padding:12px 0;border-bottom:1px solid var(--line)}
+.liftx:last-child{border-bottom:0}
+.liftx .lh{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.liftx .lh .n{flex:1;font-size:15px;font-weight:600;line-height:1.35}
+.liftx .lh .tg{font-size:12px;color:var(--mu);white-space:nowrap}
+.vidl{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:5px 10px;border-radius:99px;background:var(--c2);color:var(--tx);text-decoration:none;white-space:nowrap}
+.vidl svg{width:12px;height:12px}
+.setr{display:flex;align-items:center;gap:6px;padding:4px 0;font-size:14px}
+.setr .sn{width:46px;color:var(--mu);font-size:13px}
+.setr .box{width:64px}
+.setr .u{font-size:12px;color:var(--mu)}
+.setbtns{display:flex;gap:8px;margin-top:6px}
+.setbtns button{border:0;background:var(--c2);color:var(--tx);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px}
+.exvid{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:9px 14px;border-radius:99px;background:var(--ac);color:var(--ai);text-decoration:none;font-size:14px;font-weight:600}
+.exvid svg{width:14px;height:14px}
 .lift:last-child{border-bottom:0}.lift .n{flex:1;line-height:1.35}
 .box{background:var(--c2);border:0;border-radius:11px;padding:8px 0;width:54px;text-align:center;font-size:15px}
 .box::placeholder{color:var(--mu);opacity:.7}
@@ -439,12 +454,12 @@ const T = {
     startTraining: "開始訓練", logged: "今天已回報", rest: "好好休息", restSub: "今天是休息日", noFb: "教練的回饋會出現在這裡。",
     exercises: n => `${n} 個動作`, home: "首頁", program: "課表", progress: "進度", me: "我的",
     why: "為什麼", how: "怎麼做", prog: "進步目標", demoVid: "看示範", posing: "Posing 練習 · 15 分鐘", posingVids: "示範影片", logToday: "回報今天",
-    whichDay: "今天做的是哪一天的課",
+    whichDay: "今天做的是哪一天的課", setN: n => `第 ${n} 組`, addSet: "＋ 加一組", delSet: "－ 少一組", target: s => `目標 ${s}`, watchVid: "看 YouTube 示範影片", vidShort: "影片",
     runPart: "跑步", liftPart: "重訓／站點", stp: { done: "完成", partial: "部分完成", none: "還沒做" },
     weightHint: "起床、上完廁所、吃東西前量",
     tips: { plan: ["怎麼看課表", "點開每個動作，可以看到「為什麼」「怎麼做」；左邊的 ▶ 是示範影片。"],
       log: ["每次練完都要回報", "教練是看你的回報來調整下週課表，漏掉就沒辦法幫你調。"],
-      lifts: ["重量怎麼填", "填今天最好的一組：重量（kg）和次數。上次的紀錄會淡淡地顯示在格子裡。"],
+      lifts: ["重量怎麼填", "每一組都填重量（kg）和次數。時間不夠少做一組、想多做一組，都可以按下面的按鈕增減。上次的紀錄會淡淡地顯示在格子裡；旁邊的「影片」可以看示範。"],
       notes: ["這格最重要", "寫下感覺、哪裡痠或不舒服、哪個動作不確定，教練每週都會看。"] },
     rpeH: "自覺強度是什麼？", rpeIntro: "用 1–10 分形容「現在有多累」，跟配速無關，只看你的感覺。課表寫「自覺 3–5 分」就是照這個表。",
     rpe: [["1–2", "非常輕鬆", "像散步，幾乎不喘"], ["3–4", "輕鬆", "可以完整聊天、講長句子"], ["5–6", "中等", "能講句子，但要停下來換氣"], ["7–8", "吃力", "只能講幾個字"], ["9", "非常吃力", "講不出話，只能撐一下"], ["10", "全力", "完全沒辦法再快"]],
@@ -476,12 +491,12 @@ const T = {
     startTraining: "Start training", logged: "Logged today", rest: "Rest well", restSub: "Today is a rest day", noFb: "Your coach's feedback will show up here.",
     exercises: n => `${n} exercise${n === 1 ? "" : "s"}`, home: "Home", program: "Program", progress: "Progress", me: "Me",
     why: "WHY", how: "HOW", prog: "PROGRESS", demoVid: "Watch", posing: "Posing practice · 15 min", posingVids: "Demo videos", logToday: "Log today",
-    whichDay: "Which day's session are you doing?",
+    whichDay: "Which day's session are you doing?", setN: n => `Set ${n}`, addSet: "+ Add set", delSet: "− Remove set", target: s => `Target ${s}`, watchVid: "Watch the demo on YouTube", vidShort: "Video",
     runPart: "Run", liftPart: "Strength / stations", stp: { done: "Done", partial: "Partial", none: "Not yet" },
     weightHint: "After waking up and the bathroom, before eating",
     tips: { plan: ["Reading your program", "Tap an exercise to see why and how; the ▶ on the left plays a demo video."],
       log: ["Check in after every session", "Your coach adjusts next week's plan from these check-ins."],
-      lifts: ["Logging weights", "Enter your best set today: weight (kg) and reps. Last time's numbers show faintly in the boxes."],
+      lifts: ["Logging weights", "Enter weight (kg) and reps for every set. Did fewer or more sets? Use the buttons to remove or add one. Last time's numbers show faintly; tap Video for a demo."],
       notes: ["This box matters most", "How it felt, anything sore, anything you weren't sure about. Your coach reads these every week."] },
     rpeH: "What is RPE?", rpeIntro: "Rate how hard it feels from 1 to 10. It's about effort, not pace. \"RPE 3–5\" in your plan means this scale.",
     rpe: [["1–2", "Very easy", "Like walking, barely breathing harder"], ["3–4", "Easy", "You can chat in full sentences"], ["5–6", "Moderate", "Sentences, but you pause to breathe"], ["7–8", "Hard", "Only a few words at a time"], ["9", "Very hard", "Can't talk, just hanging on"], ["10", "Max", "Nothing left"]],
@@ -749,6 +764,7 @@ function renderPlan() {
     btn.append(txt); btn.insertAdjacentHTML("beforeend", CHEV);
     head.append(tile, btn); card.append(head);
     const body = el("div", null, "exd"); body.hidden = !open;
+    if (url) { const a = el("a", null, "exvid"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.innerHTML = PLAY; a.append(t().watchVid); body.append(a); }
     [["why", "why"], ["how", "how"], ["prog", "progress"]].forEach(([lab, f]) => {
       const v = L(x, f); if (!v) return;
       const s = el("div", null, "sec"); s.append(el("div", t()[lab], "k"), el("p", v)); body.append(s);
@@ -822,23 +838,47 @@ function fillForm() {
   if (fresh) { const lw = data.checkins.find(c => c.weight != null && c.date < ds); $("weight").placeholder = lw ? fmt(lw.weight) : "—"; }
   drawStatus(); fitAll();
   const lifts = $("lifts"), keep = {};
-  lifts.querySelectorAll(".lift").forEach(r => keep[r.dataset.ex] = [r.querySelector(".kg").value, r.querySelector(".reps").value]);
+  lifts.querySelectorAll(".liftx").forEach(x => keep[x.dataset.ex] = [...x.querySelectorAll(".setr")].map(r => [r.querySelector(".kg").value, r.querySelector(".reps").value]));
   lifts.textContent = "";
-  const keys = ex.filter(x => String(x.log) === "true").map(x => x.nameEn + " · " + x.nameZh);
-  $("liftCard").hidden = !keys.length;
-  keys.forEach(k => {
-    const prev = (e?.lifts || []).find(l => l.ex === k), last = lastLift(k, ds);
-    const r = el("div", null, "lift"); r.dataset.ex = k; r.append(el("span", liftName(k), "n"));
-    const kg = el("input", null, "box kg"); kg.type = "number"; kg.step = "0.5"; kg.inputMode = "decimal"; kg.placeholder = last ? String(last.kg ?? "kg") : "kg"; kg.setAttribute("aria-label", liftName(k) + " kg");
-    const rp = el("input", null, "box reps"); rp.type = "number"; rp.inputMode = "numeric"; rp.placeholder = last ? String(last.reps ?? "") : (lang === "zh" ? "下" : "reps"); rp.setAttribute("aria-label", liftName(k) + " reps");
-    const kept = !fresh && keep[k]; kg.value = kept ? kept[0] : (prev?.kg ?? ""); rp.value = kept ? kept[1] : (prev?.reps ?? "");
-    r.append(kg, el("span", "×", "mut"), rp); lifts.append(r);
+  const items = ex.filter(x => String(x.log) === "true");
+  $("liftCard").hidden = !items.length;
+  items.forEach(x => {
+    const k = x.nameEn + " · " + x.nameZh, sets = L(x, "sets");
+    const prev = (e?.lifts || []).filter(l => l.ex === k), last = lastLifts(k, ds);
+    const want = keep[k] && !fresh ? keep[k].length : (prev.length || setCount(sets));
+    const box = el("div", null, "liftx"); box.dataset.ex = k;
+    const lh = el("div", null, "lh"); lh.append(el("span", liftName(k), "n"));
+    if (sets) lh.append(el("span", t().target(sets), "tg"));
+    const url = safeUrl(x.video);
+    if (url) { const a = el("a", null, "vidl"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.innerHTML = PLAY; a.append(t().vidShort); a.setAttribute("aria-label", t().watchVid + " · " + liftName(k)); lh.append(a); }
+    box.append(lh);
+    const rows = el("div"); box.append(rows);
+    const addRow = (i, val) => {
+      const r = el("div", null, "setr"), lp = last[i] || last[last.length - 1];
+      r.append(el("span", t().setN(i + 1), "sn"));
+      const kg = el("input", null, "box kg"); kg.type = "number"; kg.step = "0.5"; kg.inputMode = "decimal"; kg.placeholder = lp && lp.kg != null ? String(lp.kg) : "kg"; kg.setAttribute("aria-label", `${liftName(k)} ${t().setN(i + 1)} kg`);
+      const rp = el("input", null, "box reps"); rp.type = "number"; rp.inputMode = "numeric"; rp.placeholder = lp && lp.reps != null ? String(lp.reps) : (lang === "zh" ? "次" : "reps"); rp.setAttribute("aria-label", `${liftName(k)} ${t().setN(i + 1)} reps`);
+      if (val) { kg.value = val[0] ?? ""; rp.value = val[1] ?? ""; }
+      r.append(kg, el("span", "kg ×", "u"), rp, el("span", lang === "zh" ? "次" : "", "u")); rows.append(r);
+    };
+    for (let i = 0; i < want; i++) {
+      const kv = keep[k] && !fresh ? keep[k][i] : (prev[i] ? [prev[i].kg ?? "", prev[i].reps ?? ""] : null);
+      addRow(i, kv);
+    }
+    const bt = el("div", null, "setbtns"), add = el("button", t().addSet), del = el("button", t().delSet);
+    add.type = del.type = "button";
+    add.onclick = () => { const n = rows.children.length; if (n < 20) addRow(n, null); };
+    del.onclick = () => { if (rows.children.length > 1) rows.lastChild.remove(); };
+    bt.append(add, del); box.append(bt); lifts.append(box);
   });
   $("runCard").hidden = !(ex.some(isRun) || e?.runKm);
   $("saveBtn").textContent = e ? t().update : t().save;
   if (fresh) $("toast").textContent = "";
 }
-function lastLift(k, before) { for (const c of data.checkins) { if (c.date >= before) continue; const l = c.lifts.find(x => x.ex === k); if (l) return l; } return null; }
+/* 上一次做這個動作的每一組（舊資料沒有組數就當成第 1 組） */
+function lastLifts(k, before) { for (const c of data.checkins) { if (c.date >= before) continue; const ls = c.lifts.filter(x => x.ex === k); if (ls.length) return ls; } return []; }
+/* 從「3×8」「第2週 4 組 × 6 下」這類文字找出組數，找不到就 3 組 */
+function setCount(txt) { const m = /(\d+)\s*(?:組\s*)?[×xX＊*]\s*\d/.exec(String(txt || "")); const n = m ? +m[1] : 3; return Math.min(Math.max(n, 1), 10); }
 $("date").addEventListener("change", fillForm);
 const fit = i => { i.style.width = (Math.max(2, String(i.value || i.placeholder || "").length) + 0.2) + "ch"; };
 const fitAll = () => document.querySelectorAll(".winput,input.fin").forEach(fit);
@@ -863,7 +903,11 @@ $("form").addEventListener("submit", async ev => {
     }
   }
   preOk = false;
-  const lifts = [...document.querySelectorAll("#lifts .lift")].map(r => ({ ex: r.dataset.ex, kg: num(r.querySelector(".kg").value), reps: num(r.querySelector(".reps").value) })).filter(l => l.kg != null || l.reps != null);
+  const lifts = [];
+  document.querySelectorAll("#lifts .liftx").forEach(x => x.querySelectorAll(".setr").forEach((r, i) => {
+    const kg = num(r.querySelector(".kg").value), reps = num(r.querySelector(".reps").value);
+    if (kg != null || reps != null) lifts.push({ ex: x.dataset.ex, set: i + 1, kg, reps });
+  }));
   const pd = planDay || dayOf(date), swap = pd !== dayOf(date) ? `【做週${WDZ[pd - 1]}的課】` : "";
   const st = bothParts ? combine(runSt, liftSt) : status;
   const checkin = { date, status: st, runStatus: bothParts ? runSt : "", liftStatus: bothParts ? liftSt : "", weight: num($("weight").value), fatigue, sleep: num($("sleep").value), cycle: num($("cycle").value), runKm: num($("runKm").value), runPace: $("runPace").value.trim(), lifts, notes: swap + $("notes").value.trim() };
@@ -1067,7 +1111,11 @@ function renderProgress() {
   // lift progress: first vs latest within 28 days
   const since = new Date(); since.setDate(since.getDate() - 28); const s28 = ymd(since);
   const by = {};
-  data.checkins.filter(c => c.date >= s28).slice().reverse().forEach(c => c.lifts.forEach(l => { if (l.kg == null && l.reps == null) return; (by[l.ex] = by[l.ex] || []).push(l); }));
+  data.checkins.filter(c => c.date >= s28).slice().reverse().forEach(c => {
+    const best = {};
+    c.lifts.forEach(l => { if (l.kg == null && l.reps == null) return; const b = best[l.ex]; if (!b || (l.kg ?? 0) > (b.kg ?? 0) || ((l.kg ?? 0) === (b.kg ?? 0) && (l.reps ?? 0) > (b.reps ?? 0))) best[l.ex] = l; });
+    Object.keys(best).forEach(k => (by[k] = by[k] || []).push(best[k]));
+  });
   const box = $("gLifts"); box.textContent = "";
   const keys = Object.keys(by).filter(k => by[k].length > 1).slice(0, 8);
   $("gLiftCard").hidden = !keys.length;

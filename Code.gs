@@ -156,13 +156,18 @@ function saveCheckin_(student, c) {
   const date = String(c.date || '');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('bad_date');
   const email = String(student.email).trim().toLowerCase();
-  const lifts = Array.isArray(c.lifts) ? c.lifts.slice(0, 12).map(l => ({ ex: text_(l.ex, 80), kg: num_(l.kg, 0, 400), reps: num_(l.reps, 0, 100) })) : [];
+  const lifts = Array.isArray(c.lifts) ? c.lifts.slice(0, 80).map(l => ({ ex: text_(l.ex, 80), set: num_(l.set, 1, 20), kg: num_(l.kg, 0, 400), reps: num_(l.reps, 0, 200) })) : [];
   const part = v => ['done', 'partial', 'none'].indexOf(v) >= 0 ? v : '';
   const runStatus = part(c.runStatus), liftStatus = part(c.liftStatus);
   let status = ['done', 'partial', 'rest'].indexOf(c.status) >= 0 ? c.status : '';
   if (runStatus && liftStatus) status = runStatus === 'done' && liftStatus === 'done' ? 'done' : (runStatus === 'none' && liftStatus === 'none' ? 'rest' : 'partial');
-  const liftsText = lifts.filter(l => l.kg !== '' || l.reps !== '')
-    .map(l => (String(l.ex).split(' · ')[1] || l.ex) + ' ' + (l.kg === '' ? '—' : l.kg + 'kg') + '×' + (l.reps === '' ? '—' : l.reps)).join('；');
+  // 動作紀錄：同一個動作的每一組串在一起，例如「六角槓硬舉 60kg×8、65kg×8」
+  const byEx = [];
+  lifts.filter(l => l.kg !== '' || l.reps !== '').forEach(l => {
+    let g = byEx.find(x => x.ex === l.ex); if (!g) { g = { ex: l.ex, sets: [] }; byEx.push(g); }
+    g.sets.push((l.kg === '' ? '—' : l.kg + 'kg') + '×' + (l.reps === '' ? '—' : l.reps));
+  });
+  const liftsText = byEx.map(g => (String(g.ex).split(' · ')[1] || g.ex) + ' ' + g.sets.join('、')).join('；');
   const record = {
     email, date, status: STATUS_ZH[status] || '', runStatus: PART_ZH[runStatus] || '', liftStatus: PART_ZH[liftStatus] || '', liftsText,
     weight: num_(c.weight, 25, 200), fatigue: num_(c.fatigue, 1, 10), sleep: num_(c.sleep, 0, 16),

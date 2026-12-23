@@ -1064,7 +1064,7 @@ function renderStats() {
   const R = coachData.reports;
   const care = R.filter(r => r.care).length, pub = R.filter(r => r.feedback && r.feedback.publish).length;
   const st = $("cStats"); st.textContent = "";
-  [["學員", R.length], ["需要關心", care], ["全部完成", R.filter(r => r.train && r.full >= r.train).length], ["回饋已發布", pub + "/" + R.length]].forEach(([a, b]) => { const d = el("div"); d.append(el("b", String(b)), a); st.append(d); });
+  [["學員", R.length], ["需要關心", care], ["全部完成", R.filter(r => r.train && r.full >= r.train).length], ["回饋已發布", `${R.length} 位發布 ${pub} 位`]].forEach(([a, b]) => { const d = el("div"); d.append(el("b", String(b)), a); st.append(d); });
 }
 function coachCard(r) {
   const c = el("article", null, "cc" + (r.care ? " care" : ""));

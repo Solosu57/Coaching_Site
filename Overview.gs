@@ -122,7 +122,7 @@ function refreshOverview_() {
       const lab = { gender: '性別', birthYear: '出生年', height: '身高 cm', bodyWeight: '體重 kg', experience: '訓練經歷', injuries: '傷病', pb5k: '5K', pb10k: '10K', pbHalf: '半馬', pbFull: '全馬', easyPace: '輕鬆跑配速', weeklyKm: '週跑量 km', strength: '重訓經驗', availability: '可訓練時間', goal: '目標', other: '其他' };
       L.push('學員資料：' + Object.keys(lab).filter(function (k) { return pf[k]; }).map(function (k) { return lab[k] + ' ' + pf[k]; }).join('；'));
     } else L.push('學員資料：尚未填寫');
-    L.push('本週：完成 ' + done + '/' + train.length + '，跑量 ' + f1(km) + ' km，7 天平均體重 ' + f1(w7) + ' kg，平均疲勞 ' + f1(fat) + '，平均睡眠 ' + f1(slp) + ' 小時');
+    L.push('本週：' + train.length + ' 天完成 ' + done + ' 天，跑量 ' + f1(km) + ' km，7 天平均體重 ' + f1(w7) + ' kg，平均疲勞 ' + f1(fat) + '，平均睡眠 ' + f1(slp) + ' 小時');
     L.push('');
     L.push('本週課表與實際：');
     rows.forEach(function (r, i) {
@@ -138,12 +138,12 @@ function refreshOverview_() {
       const m0 = addDays_(mon, -7 * k), m1 = addDays_(m0, 6);
       const ww = mine.filter(function (c) { return c.date >= m0 && c.date <= m1; });
       if (!ww.length && k > 0) continue;
-      L.push('第 ' + weekNo_(st.startDate, m0) + ' 週（' + md_(m0) + '）：完成 ' + ww.filter(function (c) { return c.status === 'done' || c.status === 'partial'; }).length + '/' + train.length +
+      L.push('第 ' + weekNo_(st.startDate, m0) + ' 週（' + md_(m0) + '）：' + train.length + ' 天完成 ' + ww.filter(function (c) { return c.status === 'done' || c.status === 'partial'; }).length + ' 天' +
         '，跑量 ' + f1(ww.reduce(function (p, c) { return p + c.runKm; }, 0)) + ' km，平均體重 ' + f1(avg(ww.map(function (c) { return c.weight; }))) +
         '，平均疲勞 ' + f1(avg(ww.map(function (c) { return c.fatigue; }))) + '，平均睡眠 ' + f1(avg(ww.map(function (c) { return c.sleep; }))));
     }
 
-    summary.push([st.name || email, prog.titleZh || pid, '第 ' + week + ' 週', done + '/' + train.length, f1(km),
+    summary.push([st.name || email, prog.titleZh || pid, '第 ' + week + ' 週', train.length + ' 天完成 ' + done + ' 天', f1(km),
       f1(w7), f1(fat), f1(slp), last ? md_(last) : '—', flags.join('、') || '正常', L.join('\n')]);
   });
 

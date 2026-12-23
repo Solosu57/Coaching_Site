@@ -735,7 +735,8 @@ function renderHome() {
   const ring = $("hRing"); ring.textContent = ""; const C = 2 * Math.PI * 32;
   ring.append(sv("circle", { cx: 40, cy: 40, r: 32, fill: "none", stroke: "var(--c2)", "stroke-width": 9 }));
   ring.append(sv("circle", { cx: 40, cy: 40, r: 32, fill: "none", stroke: "var(--ac)", "stroke-width": 9, "stroke-linecap": "round", "stroke-dasharray": `${Math.min(1, doneN / plan) * C} ${C}`, transform: "rotate(-90 40 40)" }));
-  const tx = sv("text", { x: 40, y: 46, "text-anchor": "middle", "font-size": 17, "font-weight": 600, fill: "var(--tx)" }); tx.textContent = `${doneN}/${plan}`; ring.append(tx);
+  const tx = sv("text", { x: 40, y: 42, "text-anchor": "middle", "font-size": 17, "font-weight": 600, fill: "var(--tx)" }); tx.textContent = lang === "zh" ? `${doneN} 天` : `${doneN}`; ring.append(tx);
+  const tx2 = sv("text", { x: 40, y: 56, "text-anchor": "middle", "font-size": 10, fill: "var(--mu)" }); tx2.textContent = lang === "zh" ? `共 ${trainingDays().length} 天` : `of ${trainingDays().length} days`; ring.append(tx2);
 
   const a = avg7(data.checkins, today);
   $("hAvg").textContent = ""; $("hAvg").append(fmt(a)); if (a != null) $("hAvg").append(el("span", "kg", "unit"));
@@ -1026,6 +1027,7 @@ $("pform").addEventListener("submit", async ev => {
   $("pSave").disabled = false;
 });
 
+const daysDone = (n, of) => lang === "zh" ? `${of} 天完成 ${n} 天` : `${n} of ${of} days`;
 /* ----- 教練後台 ----- */
 let coachData = null, coachWeek = null, coachFilter = "all";
 const CST = { done: "完成", partial: "部分", rest: "休息", missed: "沒回報", future: "", today: "今天", todo: "還沒練", off: "休" };
@@ -1083,7 +1085,7 @@ function coachCard(r) {
   });
   c.append(strip);
   const w = r.w7 == null ? "—" : r.w7 + " kg" + (r.wPrev != null ? `（${r.w7 - r.wPrev >= 0 ? "+" : ""}${(Math.round((r.w7 - r.wPrev) * 10) / 10).toFixed(1)}）` : "");
-  c.append(el("div", `完成 ${r.done}/${r.train} · 跑量 ${r.km} km · 體重 ${w} · 疲勞 ${r.fat ?? "—"} · 睡眠 ${r.slp ?? "—"}`, "mets"));
+  c.append(el("div", `${r.train} 天完成 ${r.done} 天 · 跑量 ${r.km} km · 體重 ${w} · 疲勞 ${r.fat ?? "—"} · 睡眠 ${r.slp ?? "—"}`, "mets"));
   if (r.flags.length) { const fl = el("div", null, "flags"); r.flags.forEach(x => fl.append(el("span", x, "chip red"))); c.append(fl); }
   const det = el("details"); det.append(el("summary", "看每天明細"));
   const dl = el("div", null, "dl");
@@ -1177,7 +1179,7 @@ function renderProgress() {
   const today = ymd(new Date()), ws = weekStart(), wk = data.checkins.filter(c => c.date >= ws && c.date <= today);
   const fat = data.checkins.slice(0, 7).map(c => c.fatigue).filter(v => v != null);
   const st = $("gStats"); st.textContent = "";
-  [[t().weekDone, `${wk.filter(c => c.status === "done" || c.status === "partial").length}/${trainingDays().length}`], [t().avg7, fmt(avg7(data.checkins, today))], [t().avgFat, fat.length ? fmt(fat.reduce((a, b) => a + b, 0) / fat.length) : "—"]]
+  [[t().weekDone, daysDone(wk.filter(c => c.status === "done" || c.status === "partial").length, trainingDays().length)], [t().avg7, fmt(avg7(data.checkins, today))], [t().avgFat, fat.length ? fmt(fat.reduce((a, b) => a + b, 0) / fat.length) : "—"]]
     .forEach(([l, v]) => { const c = el("div", null, "card"); c.style.padding = "12px 14px"; c.append(el("div", l, "lb"), el("div", v, "num")); c.lastChild.style.fontSize = "24px"; st.append(c); });
   const rg = $("range"); rg.textContent = "";
   t().ranges.forEach((r, i) => { const b = el("button", r); b.type = "button"; b.classList.toggle("on", i === range); b.onclick = () => { range = i; renderProgress(); }; rg.append(b); });

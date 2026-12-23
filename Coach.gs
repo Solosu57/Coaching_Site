@@ -126,7 +126,7 @@ function draftFeedback_(r, mon, today) {
   const L = [], first = String(r.name).replace(/（.*?）|\(.*?\)/g, '');
   const sunPassed = addDays_(mon, 6) <= today;
   const due = r.weekOver ? r.train : Math.max(r.due, r.done), ratio = due ? r.done / due : 1;
-  const cnt = (r.weekOver ? '這週完成 ' : '這週到目前完成 ') + r.done + '/' + due;
+  const cnt = (r.weekOver ? '這週 ' : '這週到目前 ') + due + ' 天完成 ' + r.done + ' 天';
   const wdNames = function (arr) { return arr.map(function (d) { return '週' + WDZ_[d - 1]; }).join('、'); };
 
   // 開場
@@ -163,7 +163,7 @@ function draftFeedback_(r, mon, today) {
 function draftVariants_(r, mon, today) {
   const first = String(r.name).replace(/（.*?）|\(.*?\)/g, '');
   const due = r.weekOver ? r.train : Math.max(r.due, r.done);
-  const cnt = (r.weekOver ? '這週完成 ' : '這週到目前完成 ') + r.done + '/' + due;
+  const cnt = (r.weekOver ? '這週 ' : '這週到目前 ') + due + ' 天完成 ' + r.done + ' 天';
   const none = !r.last || r.done === 0;
   const notes = [];
   r.days.forEach(function (x) { if (x.c && x.c.notes) { const t = String(x.c.notes).replace(/^【做週.的課】\s*/, '').replace(/\s+/g, ' ').trim(); if (t) notes.push({ d: x.d, text: t.length > 24 ? t.slice(0, 24) + '…' : t }); } });
@@ -260,7 +260,7 @@ function claudeSummary_(r, st, mon) {
     const own = r.days[x.d - 1];
     return '週' + WDZ_[x.d - 1] + '做了週' + WDZ_[x.c.swapTo - 1] + '的課' + (own.train && !doneDays[x.d] ? '，週' + WDZ_[x.d - 1] + '原本的「' + own.title + '」這週還沒看到做' : '');
   });
-  L.push('本週：完成 ' + r.done + '/' + r.train + dueTxt + '，跑量 ' + r.km + ' km，7 天平均體重 ' + (r.w7 == null ? '—' : r.w7) + ' kg，平均疲勞 ' + (r.fat == null ? '—' : r.fat) + '，平均睡眠 ' + (r.slp == null ? '—' : r.slp));
+  L.push('本週：' + r.train + ' 天完成 ' + r.done + ' 天' + dueTxt + '，跑量 ' + r.km + ' km，7 天平均體重 ' + (r.w7 == null ? '—' : r.w7) + ' kg，平均疲勞 ' + (r.fat == null ? '—' : r.fat) + '，平均睡眠 ' + (r.slp == null ? '—' : r.slp));
   if (swapLines.length) L.push('換課：' + swapLines.join('；'));
   L.push('');
   r.days.forEach(function (x) {

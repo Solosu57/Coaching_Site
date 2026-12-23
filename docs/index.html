@@ -421,6 +421,7 @@ button.tag{min-height:32px;padding:4px 12px}
     <div class="bar"><span class="sp"></span><span class="ttl" data-t="program"></span><div class="ics"><button class="ic" data-act="lang"></button></div></div>
     <div class="days" id="days"></div>
     <div data-tip="plan"></div>
+    <div class="tip" id="pSoon" hidden style="margin-top:14px"></div>
     <div class="dtitle" id="pTitle"></div>
     <div class="mut sm" id="pSub" style="margin-top:2px"></div>
     <div class="lead" id="pIntro"></div>
@@ -585,7 +586,7 @@ const T = {
       notes: ["這格最重要", "寫下感覺、哪裡痠或不舒服、哪個動作不確定，教練每週都會看。"] },
     rpeH: "自覺強度是什麼？", rpeIntro: "用 1–10 分形容「現在有多累」，跟配速無關，只看你的感覺。課表寫「自覺 3–5 分」就是照這個表。",
     rpe: [["1–2", "非常輕鬆", "像散步，幾乎不喘"], ["3–4", "輕鬆", "可以完整聊天、講長句子"], ["5–6", "中等", "能講句子，但要停下來換氣"], ["7–8", "吃力", "只能講幾個字"], ["9", "非常吃力", "講不出話，只能撐一下"], ["10", "全力", "完全沒辦法再快"]],
-    rpeBtn: "ⓘ 自覺強度怎麼看", rpeEasy: "輕鬆跑 3–5 分", rpeEnds: ["很輕鬆", "全力"], gotIt: "知道了", tourSteps: [["比賽倒數", "離比賽還有幾天，右邊是你現在的訓練階段。"], ["今天的訓練", "今天要練什麼都在這裡。按「開始訓練」看完整課表，練完也可以從這裡回報。"], ["本週完成", "這週該練的天數裡，已經完成幾天。"], ["7 天平均體重", "早上空腹量的體重，看 7 天平均比看單日準。"], ["教練的回饋", "教練寫給你的回饋會出現在這裡，有新回饋也會寄信到你的 Gmail。"], ["課表", "一週每天的課、動作說明和示範影片。"], ["回報", "練完按中間的「＋」：訓練狀況、重量、跑步、疲勞、心得。"], ["進度", "體重和主要動作重量的變化，還有最近的紀錄。"], ["我的", "學員資料、語言、深淺色、按鍵音效都在這裡。導覽也可以在這裡重看。"]], tourNext: "下一步", tourPrev: "上一步", tourSkip: "略過", tourDone: "開始使用", tourAgain: "重看新手導覽",
+    rpeBtn: "ⓘ 自覺強度怎麼看", rpeEasy: "輕鬆跑 3–5 分", rpeEnds: ["很輕鬆", "全力"], gotIt: "知道了", notYet: (d, w) => `課表 ${d}（週${w}）開始`, notYetSub: "還沒開始也可以先看看每天的內容，那天再開始練。", peekPlan: "先看看課表", notYetPlan: d => `這份課表 ${d}開始，現在先看看內容就好。`, tourSteps: [["比賽倒數", "離比賽還有幾天，右邊是你現在的訓練階段。"], ["今天的訓練", "今天要練什麼都在這裡。按「開始訓練」看完整課表，練完也可以從這裡回報。"], ["本週完成", "這週該練的天數裡，已經完成幾天。"], ["7 天平均體重", "早上空腹量的體重，看 7 天平均比看單日準。"], ["教練的回饋", "教練寫給你的回饋會出現在這裡，有新回饋也會寄信到你的 Gmail。"], ["課表", "一週每天的課、動作說明和示範影片。"], ["回報", "練完按中間的「＋」：訓練狀況、重量、跑步、疲勞、心得。"], ["進度", "體重和主要動作重量的變化，還有最近的紀錄。"], ["我的", "學員資料、語言、深淺色、按鍵音效都在這裡。導覽也可以在這裡重看。"]], tourNext: "下一步", tourPrev: "上一步", tourSkip: "略過", tourDone: "開始使用", tourAgain: "重看新手導覽",
     a2hsH: "加到主畫面，用起來像 App", a2hsIOS: ["點瀏覽器的「分享」按鈕（方框加向上箭頭）", "往下滑，選「加入主畫面」", "之後從主畫面的圖示打開就好"], a2hsAnd: ["點瀏覽器右上角「⋮」", "選「加到主畫面」或「安裝應用程式」", "之後從主畫面的圖示打開就好"], a2hsBtn: "加到主畫面",
     welcomeH: "歡迎！三個步驟就會用", welcome: ["看「課表」：點開動作有說明和示範影片", "練完按下面中間的「＋」回報：重量、跑步、疲勞和心得", "在首頁看教練每週的回饋"],
     preH: "送出前確認一下", preNoNotes: "還沒寫心得：一句也好，告訴教練今天的感覺。", preNoLifts: "主要動作還沒填重量。", preBigKm: k => `跑步距離寫 ${k} km，確定沒打錯嗎？（小數點要用「.」）`, draftBack: "已帶回上次還沒送出的內容", draftKept: "剛剛填的內容有先存在手機裡，登入後再按送出就好。", notesLeft: n => `還可以寫 ${n} 字`, goBack: "回去填", sendAnyway: "直接送出",
@@ -624,7 +625,7 @@ const T = {
       notes: ["This box matters most", "How it felt, anything sore, anything you weren't sure about. Your coach reads these every week."] },
     rpeH: "What is RPE?", rpeIntro: "Rate how hard it feels from 1 to 10. It's about effort, not pace. \"RPE 3–5\" in your plan means this scale.",
     rpe: [["1–2", "Very easy", "Like walking, barely breathing harder"], ["3–4", "Easy", "You can chat in full sentences"], ["5–6", "Moderate", "Sentences, but you pause to breathe"], ["7–8", "Hard", "Only a few words at a time"], ["9", "Very hard", "Can't talk, just hanging on"], ["10", "Max", "Nothing left"]],
-    rpeBtn: "ⓘ How to read RPE", rpeEasy: "Easy runs: 3–5", rpeEnds: ["Very easy", "All out"], gotIt: "Got it", tourSteps: [["Race countdown", "Days until your race, with your current training phase on the right."], ["Today's training", "Everything for today. Tap the button to see the full session; you can check in from here too."], ["This week", "How many of this week's training days you've completed."], ["7-day average weight", "Weigh in each morning; the 7-day average is more reliable than one day."], ["Coach feedback", "Your coach's feedback shows up here, and you'll get an email when there's new feedback."], ["Program", "Each day's session, exercise notes and demo videos."], ["Check in", "After training tap + : status, weights, run, fatigue and notes."], ["Progress", "Weight and key-lift trends plus your recent check-ins."], ["Me", "Your profile, language, theme and sounds. You can replay this tour here."]], tourNext: "Next", tourPrev: "Back", tourSkip: "Skip", tourDone: "Let's go", tourAgain: "Replay the tour",
+    rpeBtn: "ⓘ How to read RPE", rpeEasy: "Easy runs: 3–5", rpeEnds: ["Very easy", "All out"], gotIt: "Got it", notYet: (d, w) => `Your program starts ${w}, ${d}`, notYetSub: "Have a look at each day now; start training on that day.", peekPlan: "Preview the program", notYetPlan: d => `This program starts on ${d}. For now, just take a look.`, tourSteps: [["Race countdown", "Days until your race, with your current training phase on the right."], ["Today's training", "Everything for today. Tap the button to see the full session; you can check in from here too."], ["This week", "How many of this week's training days you've completed."], ["7-day average weight", "Weigh in each morning; the 7-day average is more reliable than one day."], ["Coach feedback", "Your coach's feedback shows up here, and you'll get an email when there's new feedback."], ["Program", "Each day's session, exercise notes and demo videos."], ["Check in", "After training tap + : status, weights, run, fatigue and notes."], ["Progress", "Weight and key-lift trends plus your recent check-ins."], ["Me", "Your profile, language, theme and sounds. You can replay this tour here."]], tourNext: "Next", tourPrev: "Back", tourSkip: "Skip", tourDone: "Let's go", tourAgain: "Replay the tour",
     a2hsH: "Add to your Home Screen for an app-like feel", a2hsIOS: ["Tap the browser's Share button (square with an arrow)", "Scroll down and choose “Add to Home Screen”", "Open it from the Home Screen icon from now on"], a2hsAnd: ["Tap ⋮ at the top right of the browser", "Choose “Add to Home screen” or “Install app”", "Open it from the Home Screen icon from now on"], a2hsBtn: "Add to Home Screen",
     welcomeH: "Welcome! Three steps", welcome: ["Program: tap an exercise for notes and a demo video", "After training, tap + at the bottom to check in", "Read your coach's weekly feedback on Home"],
     preH: "Before you save", preNoNotes: "No notes yet. One line about how it felt helps your coach.", preNoLifts: "Key lifts have no weights yet.", preBigKm: k => `Run distance is ${k} km. Is that right? (Use "." for decimals.)`, draftBack: "Restored what you hadn't saved last time", draftKept: "What you entered is kept on this phone. Sign in and save again.", notesLeft: n => `${n} characters left`, goBack: "Go back", sendAnyway: "Save anyway",
@@ -853,6 +854,13 @@ function renderHome() {
   go.textContent = done ? t().logged : ex.length ? t().startTraining : t().logToday;
   go.className = done ? "btn ghost" : "btn acc";
   go.onclick = () => { if (done || !ex.length) goLog(pd); else { viewDay = pd; renderDays(); renderPlan(); show("plan"); } };
+  const sd = String(data.student.startDate || "");
+  if (/^\d{4}-\d{2}-\d{2}$/.test(sd) && sd > today) {
+    $("hTitle").textContent = t().notYet(dateLabel(sd), wdName(dayOf(sd)));
+    $("hSub").textContent = t().notYetSub;
+    go.textContent = t().peekPlan; go.className = "btn acc";
+    go.onclick = () => { viewDay = dayOf(sd); renderDays(); renderPlan(); show("plan"); };
+  }
 
   const ws = weekStart(), wk = data.checkins.filter(c => c.date >= ws && c.date <= today);
   const doneN = wk.filter(c => c.status === "done" || c.status === "partial").length, plan = trainingDays().length || 1;
@@ -893,6 +901,7 @@ const CHEV = '<svg class="chev" width="14" height="14" viewBox="0 0 14 14"><path
 function renderPlan() {
   const d = dayRow(viewDay), ex = exFor(viewDay);
   $("pTitle").textContent = L(d, "title") || t().rest;
+  const sd0 = String(data.student.startDate || ""); $("pSoon").hidden = !(/^\d{4}-\d{2}-\d{2}$/.test(sd0) && sd0 > ymd(new Date())); $("pSoon").textContent = $("pSoon").hidden ? "" : t().notYetPlan(dateLabel(sd0));
   $("pSub").textContent = daySub(viewDay);
   $("pIntro").textContent = L(d, "intro"); $("pIntro").hidden = !L(d, "intro");
   const list = $("pList"); list.textContent = "";

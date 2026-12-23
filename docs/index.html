@@ -42,7 +42,7 @@
 :root{--ac:#D9C3A1;--ai:#1E1913;--r:22px;
   --font:'Source Serif 4','Solo Serif','Noto Serif TC','Noto Serif CJK TC','Songti TC',serif}
 [data-theme=dark]{color-scheme:dark;--bg:#121212;--c1:#1E1E1E;--c2:#2B2B2B;--tx:#F3F1EE;--mu:#A39E96;--up:#D9C3A1;--line:#2B2B2B}
-[data-theme=light]{color-scheme:light;--bg:#F3F1ED;--c1:#FFFFFF;--c2:#ECE8E1;--tx:#1C1A17;--mu:#776F66;--up:#8A6A3E;--line:#E4DED5}
+[data-theme=light]{color-scheme:light;--bg:#F3F1ED;--c1:#FFFFFF;--c2:#ECE8E1;--tx:#1C1A17;--mu:#665F57;--up:#8A6A3E;--line:#E4DED5}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--tx)}
 body{font:500 15px/1.6 var(--font);-webkit-font-smoothing:antialiased}
@@ -337,6 +337,11 @@ input.box:focus,input.fin:focus,textarea.fin:focus{outline:none;border-color:var
 .lprog{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px}
 .lprog span{font-size:12px;padding:4px 10px;border-radius:99px;background:var(--c2);color:var(--mu);transition:background .2s,color .2s}
 .lprog span.ok{background:var(--ac);color:var(--ai);font-weight:600}
+/* 點擊範圍至少 36–44 px */
+.seg.mini button{min-height:38px}
+button.tag{min-height:32px;padding:4px 12px}
+.datebtn label{padding:8px 14px}
+.exvid,.vidl{min-height:34px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -409,7 +414,7 @@ input.box:focus,input.fin:focus,textarea.fin:focus{outline:none;border-color:var
       <div data-tip="log"></div>
       <div class="card">
         <div class="wrow">
-          <div><div class="lb" data-t="weight"></div><div class="mut xs" data-t="weightHint" style="margin:-2px 0 6px"></div><input class="winput" id="weight" type="number" inputmode="decimal" step="0.1" min="25" max="200" placeholder="—"><span class="unit">kg</span><div class="mut xs" id="lAvg" style="margin-top:4px"></div></div>
+          <div><div class="lb" data-t="weight"></div><div class="mut xs" data-t="weightHint" style="margin:-2px 0 6px"></div><input class="winput" id="weight" aria-label="體重 Weight (kg)" type="number" inputmode="decimal" step="0.1" min="25" max="200" placeholder="—"><span class="unit">kg</span><div class="mut xs" id="lAvg" style="margin-top:4px"></div></div>
           <div class="step"><button type="button" id="wUp" aria-label="+0.1">+</button><button type="button" id="wDn" aria-label="−0.1">−</button></div>
         </div>
       </div>
@@ -427,10 +432,10 @@ input.box:focus,input.fin:focus,textarea.fin:focus{outline:none;border-color:var
       </div>
       <div class="card"><div class="lb" data-t="fatigue"></div><div class="dots" id="fatigue"></div></div>
       <div class="grid2">
-        <div class="card"><div class="lb" data-t="sleep"></div><input class="fin" id="sleep" type="number" inputmode="decimal" step="0.5" min="0" max="16" placeholder="7.5"><span class="unit" data-t="hrs"></span></div>
-        <div class="card" id="cycleCard"><div class="lb" data-t="cycle"></div><input class="fin" id="cycle" type="number" inputmode="numeric" min="1" max="60" placeholder="—"><span class="unit" data-t="dayU"></span></div>
+        <div class="card"><div class="lb" data-t="sleep"></div><input class="fin" id="sleep" aria-label="睡眠 Sleep (hours)" type="number" inputmode="decimal" step="0.5" min="0" max="16" placeholder="7.5"><span class="unit" data-t="hrs"></span></div>
+        <div class="card" id="cycleCard"><div class="lb" data-t="cycle"></div><input class="fin" id="cycle" aria-label="生理期第幾天 Cycle day" type="number" inputmode="numeric" min="1" max="60" placeholder="—"><span class="unit" data-t="dayU"></span></div>
       </div>
-      <div class="card"><div data-tip="notes" class="intip"></div><div class="lb" data-t="notes"></div><textarea class="fin" id="notes" data-tp="notesPh"></textarea></div>
+      <div class="card"><div data-tip="notes" class="intip"></div><div class="lb" data-t="notes"></div><textarea class="fin" id="notes" data-tp="notesPh" maxlength="1500" aria-label="心得 Notes"></textarea><div class="mut xs" id="notesCnt" style="text-align:right;margin-top:4px" hidden></div></div>
       <div class="savebar"><div class="toast" id="toast" role="status"></div><button class="btn acc" type="submit" id="saveBtn"><span class="bt" id="saveTxt"></span><span class="spin"></span><svg class="ck" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
     </form>
   </section>
@@ -548,7 +553,7 @@ const T = {
     rpeH: "自覺強度是什麼？", rpeIntro: "用 1–10 分形容「現在有多累」，跟配速無關，只看你的感覺。課表寫「自覺 3–5 分」就是照這個表。",
     rpe: [["1–2", "非常輕鬆", "像散步，幾乎不喘"], ["3–4", "輕鬆", "可以完整聊天、講長句子"], ["5–6", "中等", "能講句子，但要停下來換氣"], ["7–8", "吃力", "只能講幾個字"], ["9", "非常吃力", "講不出話，只能撐一下"], ["10", "全力", "完全沒辦法再快"]],
     rpeBtn: "ⓘ 自覺強度怎麼看", rpeEasy: "輕鬆跑 3–5 分", rpeEnds: ["很輕鬆", "全力"], gotIt: "知道了", welcomeH: "歡迎！三個步驟就會用", welcome: ["看「課表」：點開動作有說明和示範影片", "練完按下面中間的「＋」回報：重量、跑步、疲勞和心得", "在首頁看教練每週的回饋"],
-    preH: "送出前確認一下", preNoNotes: "還沒寫心得：一句也好，告訴教練今天的感覺。", preNoLifts: "主要動作還沒填重量。", goBack: "回去填", sendAnyway: "直接送出",
+    preH: "送出前確認一下", preNoNotes: "還沒寫心得：一句也好，告訴教練今天的感覺。", preNoLifts: "主要動作還沒填重量。", preBigKm: k => `跑步距離寫 ${k} km，確定沒打錯嗎？（小數點要用「.」）`, draftBack: "已帶回上次還沒送出的內容", draftKept: "剛剛填的內容有先存在手機裡，登入後再按送出就好。", notesLeft: n => `還可以寫 ${n} 字`, goBack: "回去填", sendAnyway: "直接送出",
     profTitle: "學員資料", profTipH: "第一次使用，先填一下", profTip: "這些資料讓教練知道你的程度，課表和配速才抓得準。不知道的可以空著，之後在「我的」也能改。",
     fGender: "性別", gender: { male: "男", female: "女", other: "其他" }, fBirth: "出生年", fHeight: "身高 cm", fWeight: "體重 kg",
     fRunH: "跑步成績（最近一年最好的）", fHalf: "半馬", fFull: "全馬", fEasy: "輕鬆跑配速", fWeekly: "目前每週跑量 km",
@@ -585,7 +590,7 @@ const T = {
     rpeH: "What is RPE?", rpeIntro: "Rate how hard it feels from 1 to 10. It's about effort, not pace. \"RPE 3–5\" in your plan means this scale.",
     rpe: [["1–2", "Very easy", "Like walking, barely breathing harder"], ["3–4", "Easy", "You can chat in full sentences"], ["5–6", "Moderate", "Sentences, but you pause to breathe"], ["7–8", "Hard", "Only a few words at a time"], ["9", "Very hard", "Can't talk, just hanging on"], ["10", "Max", "Nothing left"]],
     rpeBtn: "ⓘ How to read RPE", rpeEasy: "Easy runs: 3–5", rpeEnds: ["Very easy", "All out"], gotIt: "Got it", welcomeH: "Welcome! Three steps", welcome: ["Program: tap an exercise for notes and a demo video", "After training, tap + at the bottom to check in", "Read your coach's weekly feedback on Home"],
-    preH: "Before you save", preNoNotes: "No notes yet. One line about how it felt helps your coach.", preNoLifts: "Key lifts have no weights yet.", goBack: "Go back", sendAnyway: "Save anyway",
+    preH: "Before you save", preNoNotes: "No notes yet. One line about how it felt helps your coach.", preNoLifts: "Key lifts have no weights yet.", preBigKm: k => `Run distance is ${k} km. Is that right? (Use "." for decimals.)`, draftBack: "Restored what you hadn't saved last time", draftKept: "What you entered is kept on this phone. Sign in and save again.", notesLeft: n => `${n} characters left`, goBack: "Go back", sendAnyway: "Save anyway",
     profTitle: "About you", profTipH: "First time here", profTip: "This helps your coach set the right paces and loads. Leave anything you don't know blank; you can edit it later under Me.",
     fGender: "Gender", gender: { male: "Male", female: "Female", other: "Other" }, fBirth: "Birth year", fHeight: "Height cm", fWeight: "Weight kg",
     fRunH: "Race times (best in the last year)", fHalf: "Half marathon", fFull: "Marathon", fEasy: "Easy-run pace", fWeekly: "Current weekly km",
@@ -712,6 +717,13 @@ async function load() {
 }
 
 /* ----- navigation ----- */
+let navPush = false;
+window.addEventListener("popstate", () => {
+  if (!data || !$("gate").hidden) return;
+  const h = location.hash.slice(1), v = ["plan", "log", "progress", "me", "coach", "prof"].includes(h) ? h : (data.student ? "home" : "coach");
+  if (v === "log" && !$("date").value) $("date").value = ymd(new Date());
+  navPush = false; show(v);
+});
 function show(v) {
   view = v;
   ["home", "plan", "log", "progress", "me", "prof", "coach"].forEach(x => $(x).hidden = x !== v);
@@ -723,7 +735,9 @@ function show(v) {
   if (v === "log") fillForm();
   if (v === "prof") fillProfile();
   renderTips();
-  history.replaceState(null, "", v === "home" ? location.pathname : "#" + v);
+  const url = v === "home" ? location.pathname : "#" + v;
+  if (navPush && (location.hash.slice(1) || "home") !== v) history.pushState({ v }, "", url); else history.replaceState({ v }, "", url);
+  navPush = true;
   window.scrollTo(0, 0);
 }
 document.querySelectorAll(".nav button").forEach(b => b.onclick = () => { if (b.dataset.v === "log") { $("date").value = ymd(new Date()); presetDay = todayPlan(); formDate = null; } show(b.dataset.v); });
@@ -912,11 +926,33 @@ function drawPlanDays(ds) {
   $("swapNote").hidden = planDay === own;
   $("swapNote").textContent = planDay === own ? "" : t().swapped(wdName(planDay));
 }
+/* 沒送出的內容先存在手機裡（斷線、登入過期、不小心關掉都不會不見） */
+let filling = false, draftT = null;
+const draftKey = ds => "draft:" + ((data && data.student && data.student.email) || "") + ":" + ds;
+function readDraft(ds) { try { return JSON.parse(localStorage.getItem(draftKey(ds)) || "null"); } catch (e) { return null; } }
+function clearDraft(ds) { try { localStorage.removeItem(draftKey(ds)); } catch (e) {} }
+function saveDraft() {
+  if (filling || $("log").hidden) return;
+  clearTimeout(draftT);
+  draftT = setTimeout(() => {
+    const ds = $("date").value; if (!ds) return;
+    const lifts = {}; document.querySelectorAll("#lifts .liftx").forEach(x => lifts[x.dataset.ex] = [...x.querySelectorAll(".setr")].map(r => [r.querySelector(".kg").value, r.querySelector(".reps").value]));
+    const d = { planDay, status, runSt, liftSt, fatigue, weight: $("weight").value, runKm: $("runKm").value, runTime: $("runTime").value, runPace: $("runPace").value, sleep: $("sleep").value, cycle: $("cycle").value, notes: $("notes").value, lifts, at: Date.now() };
+    const any = d.status || d.runSt || d.liftSt || d.fatigue != null || d.weight || d.runKm || d.runTime || d.sleep || d.notes || Object.values(lifts).some(a => a.some(r => r[0] || r[1]));
+    try { if (any) localStorage.setItem(draftKey(ds), JSON.stringify(d)); } catch (e) {}
+  }, 300);
+}
 function fillForm() {
-  if (!$("date").value) $("date").value = ymd(new Date());
+  filling = true;
+  try { fillForm_(); } finally { filling = false; }
+}
+function fillForm_() {
+  $("date").max = ymd(new Date());
+  if (!$("date").value || $("date").value > ymd(new Date())) $("date").value = ymd(new Date());
   const ds = $("date").value, e = data.checkins.find(x => x.date === ds) || null;
   const fresh = formDate !== ds; formDate = ds;
-  if (fresh) { planDay = e ? e.planDay : (presetDay && ds === ymd(new Date()) ? presetDay : dayOf(ds)); presetDay = null; }
+  const dr = fresh && !e ? readDraft(ds) : null;
+  if (fresh) { planDay = e ? e.planDay : dr && dr.planDay ? dr.planDay : (presetDay && ds === ymd(new Date()) ? presetDay : dayOf(ds)); presetDay = null; }
   const d = planDay;
   drawPlanDays(ds);
   $("lDate").textContent = dateLabel(ds, true);
@@ -927,6 +963,11 @@ function fillForm() {
     $("sleep").value = e?.sleep ?? ""; $("cycle").value = e?.cycle ?? ""; $("notes").value = e?.notes ?? "";
     status = e?.status || (ex.length ? "" : "rest"); fatigue = e?.fatigue ?? null;
     runSt = e?.runStatus || ""; liftSt = e?.liftStatus || "";
+    if (dr) {
+      ["weight", "runKm", "runTime", "runPace", "sleep", "cycle", "notes"].forEach(k => { if (dr[k]) $(k).value = dr[k]; });
+      if (dr.runPace) paceAuto = false;
+      status = dr.status || status; runSt = dr.runSt || ""; liftSt = dr.liftSt || ""; fatigue = dr.fatigue ?? null;
+    }
   }
   bothParts = ex.some(isRun) && ex.some(x => !isRun(x));
   const noCycle = /^(true|是|1)$/i.test(String((data.program || {})["隱藏生理期"] ?? ""));
@@ -941,7 +982,7 @@ function fillForm() {
   items.forEach(x => {
     const k = x.nameEn + " · " + x.nameZh, sets = L(x, "sets");
     const prev = (e?.lifts || []).filter(l => l.ex === k), last = lastLifts(k, ds);
-    const want = keep[k] && !fresh ? keep[k].length : (prev.length || setCount(sets));
+    const want = keep[k] && !fresh ? keep[k].length : (dr && dr.lifts && dr.lifts[k] ? dr.lifts[k].length : (prev.length || setCount(sets)));
     const box = el("div", null, "liftx"); box.dataset.ex = k;
     const lh = el("div", null, "lh"); lh.append(el("span", liftName(k), "n"));
     if (sets) lh.append(el("span", t().target(sets), "tg"));
@@ -962,7 +1003,8 @@ function fillForm() {
       r.append(kg, el("span", "kg", "u"), stp, rp, el("span", lang === "zh" ? "次" : "", "u")); rows.append(r); updProg();
     };
     for (let i = 0; i < want; i++) {
-      const kv = keep[k] && !fresh ? keep[k][i] : (prev[i] ? [prev[i].kg ?? "", prev[i].reps ?? ""] : null);
+      const dl = dr && dr.lifts && dr.lifts[k];
+      const kv = keep[k] && !fresh ? keep[k][i] : dl && dl[i] ? dl[i] : (prev[i] ? [prev[i].kg ?? "", prev[i].reps ?? ""] : null);
       addRow(i, kv);
     }
     const bt = el("div", null, "setbtns"), add = el("button", t().addSet), del = el("button", t().delSet);
@@ -971,9 +1013,11 @@ function fillForm() {
     del.onclick = () => { if (rows.children.length > 1) rows.lastChild.remove(); updProg(); };
     bt.append(add, del); box.append(bt); lifts.append(box);
   });
-  $("runCard").hidden = !(ex.some(isRun) || e?.runKm || e?.runTime);
+  $("runCard").hidden = !(ex.some(isRun) || e?.runKm || e?.runTime || (dr && (dr.runKm || dr.runTime)));
+  if (dr) drawStatus();
+  notesCount();
   $("saveTxt").textContent = e ? t().update : t().save;
-  if (fresh) $("toast").textContent = "";
+  if (fresh) $("toast").textContent = dr ? t().draftBack : "";
 }
 /* 上一次做這個動作的每一組（舊資料沒有組數就當成第 1 組） */
 function lastLifts(k, before) { for (const c of data.checkins) { if (c.date >= before) continue; const ls = c.lifts.filter(x => x.ex === k); if (ls.length) return ls; } return []; }
@@ -1076,7 +1120,13 @@ function updProg() {
   items.push([P.fat, fatigue != null], [P.note, !!$("notes").value.trim()]);
   box.textContent = ""; items.forEach(([l, ok]) => box.append(el("span", (ok ? "✓ " : "") + l, ok ? "ok" : "")));
   $("saveBtn").classList.toggle("wait", !st);
+  saveDraft();
 }
+function notesCount() {
+  const n = 1500 - $("notes").value.length, c = $("notesCnt");
+  c.hidden = n > 200; c.textContent = t().notesLeft(Math.max(0, n));
+}
+$("notes").addEventListener("input", notesCount);
 $("form").addEventListener("input", updProg);
 const demo = pk => { fx("tap", true, pk); setTimeout(() => fx("pick", true, pk), 260); setTimeout(() => fx("light", true, pk), 520); setTimeout(() => fx("success", true, pk), 800); };
 $("mListen").onclick = e => { e.stopPropagation(); demo(); };
@@ -1093,6 +1143,7 @@ $("form").addEventListener("submit", async ev => {
     const lw = !$("liftCard").hidden && (!bothParts || liftSt !== "none") && (bothParts ? true : status !== "rest" && status !== "todo");
     if (lw && ![...document.querySelectorAll("#lifts .kg")].some(i => i.value)) miss.push(t().preNoLifts);
     if (!$("notes").value.trim() && (bothParts ? combine(runSt, liftSt) : status) !== "todo") miss.push(t().preNoNotes);
+    const km = num($("runKm").value); if (km != null && km > 60) miss.push(t().preBigKm(km));
     if (miss.length) {
       const body = el("div"); body.append(el("h3", t().preH)); miss.forEach(m => body.append(el("p", "・" + m)));
       const btns = el("div", null, "btns"), back = el("button", t().goBack, "btn ghost"), go = el("button", t().sendAnyway, "btn acc");
@@ -1116,9 +1167,10 @@ $("form").addEventListener("submit", async ev => {
       data.checkins = data.checkins.filter(x => x.date !== date); data.checkins.push(readSwap(Object.assign({}, checkin)));
       data.checkins.sort((a, b) => a.date < b.date ? 1 : -1);
       $("toast").textContent = t().saved; $("saveTxt").textContent = t().update;
+      clearDraft(date);
       $("saveBtn").classList.remove("busy"); $("saveBtn").classList.add("okd"); fx("success"); setTimeout(() => $("saveBtn").classList.remove("okd"), 1600);
       renderHome(); renderProgress();
-    } else if (["bad_token", "expired"].includes(r.error)) showGate(t().signInAgain);
+    } else if (["bad_token", "expired"].includes(r.error)) { $("toast").textContent = ""; try { sessionStorage.removeItem("idt"); } catch (e) {} showGate(t().signInAgain + " " + t().draftKept); }
     else $("toast").textContent = t().saveFail;
   } catch (e) { $("toast").textContent = t().offline; }
   $("saveBtn").disabled = false; $("saveBtn").classList.remove("busy");
@@ -1208,7 +1260,10 @@ const daysDone = (n, of) => lang === "zh" ? `${of} 天完成 ${n} 天` : `${n} o
 /* 跑步時間：50 → 50:00、50:30、1:05:00；配速自動算 */
 let paceAuto = true;
 function timeSec(v) {
-  v = String(v || "").trim().replace(/[：.]/g, ":"); if (!v) return null;
+  v = String(v || "").trim(); if (!v) return null;
+  const zh = v.match(/^(?:(\d+(?:\.\d+)?)\s*(?:小時|小时|h|hr|hrs))?\s*(?:(\d+)\s*(?:分鐘|分钟|分|m|min|mins))?\s*(?:(\d+)\s*(?:秒|s|sec))?$/i);
+  if (zh && (zh[1] || zh[2] || zh[3])) return Math.round((+zh[1] || 0) * 3600 + (+zh[2] || 0) * 60 + (+zh[3] || 0));
+  v = v.replace(/[：.]/g, ":");
   if (/^\d+$/.test(v)) return +v * 60;
   const p = v.split(":").map(Number); if (p.some(isNaN)) return null;
   if (p.length === 2) return p[0] * 60 + p[1];

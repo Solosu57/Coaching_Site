@@ -115,6 +115,7 @@ function weekReport_(st, mon, today, ctx) {
     feedback: ctx.feedback[email + '|' + mon] || null
   };
   report.draft = draftFeedback_(report, mon, today);
+  report.variants = draftVariants_(report, mon, today);
   report.summary = claudeSummary_(report, st, mon);
   return report;
 }
@@ -157,12 +158,109 @@ function draftFeedback_(r, mon, today) {
   return L.join('\n');
 }
 
+/** 其他版本的回饋草稿（簡短、鼓勵、重點提醒、關心詢問）。 */
+function draftVariants_(r, mon, today) {
+  const first = String(r.name).replace(/（.*?）|\(.*?\)/g, '');
+  const due = r.weekOver ? r.train : Math.max(r.due, r.done);
+  const cnt = (r.weekOver ? '這週完成 ' : '這週到目前完成 ') + r.done + '/' + due;
+  const none = !r.last || r.done === 0;
+  const notes = [];
+  r.days.forEach(function (x) { if (x.c && x.c.notes) { const t = String(x.c.notes).replace(/^【做週.的課】\s*/, '').replace(/\s+/g, ' ').trim(); if (t) notes.push({ d: x.d, text: t.length > 24 ? t.slice(0, 24) + '…' : t }); } });
+  const lastNote = notes.length ? notes[notes.length - 1] : null;
+  const wd = function (d) { return '週' + WDZ_[d - 1]; };
+  const upcoming = r.days.filter(function (x) { return x.date > today && x.train; });
+  const nextHard = upcoming.find(function (x) { return /節奏|間歇|模擬|肌力|Tempo/i.test(x.title); });
+  const nextLong = upcoming.find(function (x) { return /輕鬆跑/.test(x.title); });
+  const end = r.daysToShow != null && r.daysToShow > 0 && r.daysToShow <= 60 ? '距離' + (r.showZh || '比賽') + '還有 ' + r.daysToShow + ' 天，加油！' : '加油，有問題隨時問我！';
+
+  // 簡短
+  let shortT;
+  if (none) shortT = first + '，這週還沒看到你的回報，練了記得填一下，有狀況也跟我說 🙏';
+  else {
+    let key = '';
+    if (r.painNotes.length) key = '你提到身體有不舒服，還會痛就先降重量，跟我說位置。';
+    else if (r.maxFat != null && r.maxFat >= 8) key = '疲勞有點高，這幾天睡飽一點。';
+    else if (r.missedDays.length) key = wd(r.missedDays[0]) + '記得補回報。';
+    else if (r.prs.length) key = r.prs[0].name + '進步到 ' + r.prs[0].to + ' kg，讚 💪';
+    shortT = first + '，' + cnt + '，' + (key || '節奏很好，照課表繼續 👍');
+  }
+
+  // 鼓勵
+  const E = [];
+  if (none) E.push(first + '，這週先不用有壓力，能練就練，練完花一分鐘回報就好，我們一步一步來 💪');
+  else {
+    E.push(first + '，' + cnt + '，願意排時間練就已經贏一半了 👏');
+    r.prs.slice(0, 2).forEach(function (p) { E.push(p.name + '從 ' + p.from + ' kg 到 ' + p.to + ' kg，這就是有在累積的證明。'); });
+    if (r.km >= 10) E.push('這週已經跑了 ' + r.km + ' km，量有慢慢堆起來。');
+    if (r.swaps) E.push('時間卡住會自己換課，這個彈性很重要，長期能練下去比哪天練什麼更關鍵。');
+    if (r.fat != null && r.fat <= 5) E.push('疲勞控制得不錯，代表身體有跟上。');
+    E.push(end);
+  }
+
+  // 重點提醒（條列）
+  const P = [first + '，這週幾個重點：'];
+  if (none) P.push('・練完當天記得回報，沒練也可以填「休息」');
+  if (r.missedDays.length) P.push('・' + r.missedDays.map(wd).join('、') + '還沒回報，有練記得補');
+  if (r.painNotes.length) P.push('・有不舒服的動作先降重量或跳過，跟我說哪裡');
+  if (r.maxFat != null && r.maxFat >= 8 || r.fat != null && r.fat >= 7) P.push('・疲勞偏高，輕鬆跑真的放慢（自覺 3–5 分），能多睡就多睡');
+  if (r.slp != null && r.slp < 6.5) P.push('・睡眠平均 ' + r.slp + ' 小時，恢復會跟不上，先把睡眠顧好');
+  if (nextHard) P.push('・' + wd(nextHard.d) + '「' + nextHard.title + '」是這週的重點課，前一天早點休息');
+  if (nextLong && nextLong !== nextHard) P.push('・' + wd(nextLong.d) + '「' + nextLong.title + '」用感覺跑，可以邊跑邊講話的強度');
+  if (P.length === 1) P.push('・照課表繼續，每次練完記得回報');
+  P.push(end);
+
+  // 關心詢問
+  const Q = [first + '，想問你幾件事，方便我調整課表：'];
+  if (lastNote) Q.push('・你' + wd(lastNote.d) + '寫「' + lastNote.text + '」，現在感覺怎麼樣？');
+  if (r.swaps) Q.push('・這週有換課，是時間不好排嗎？如果某幾天固定不方便，我可以直接把課表調過去。');
+  if (r.missedDays.length) Q.push('・' + r.missedDays.map(wd).join('、') + '是有練沒填，還是那天沒辦法練？');
+  if (r.maxFat != null && r.maxFat >= 7) Q.push('・疲勞到 ' + r.maxFat + ' 分那天，是工作累還是練完累？');
+  if (r.slp != null && r.slp < 7) Q.push('・最近睡得比較少，是工作關係嗎？');
+  if (Q.length === 1) Q.push('・這週強度感覺怎麼樣？太輕、剛好、還是太重？', '・有沒有哪個動作做起來怪怪的，或不確定動作對不對？');
+  Q.push('回我一下就好，謝謝 🙏');
+
+  return [
+    { key: 'short', label: '簡短', text: shortT },
+    { key: 'cheer', label: '鼓勵', text: E.join('\n') },
+    { key: 'points', label: '重點提醒', text: P.join('\n') },
+    { key: 'ask', label: '關心詢問', text: Q.join('\n') }
+  ];
+}
+
+const CLAUDE_PROMPT_ = [
+  '請你當我的助理教練，幫我寫這週要給學員的回饋。',
+  '',
+  '我是 Solo（Solo大乾哥），跑步、HYROX、健身教練。回饋會直接發給學員，請用我的口吻：繁體中文、像 LINE 聊天的口語，親切但專業，不說教，150～250 字，最多 1～2 個 emoji。',
+  '',
+  '回饋的寫法：',
+  '1. 先具體肯定他做到的事（引用資料裡的數字或他寫的心得）。',
+  '2. 挑 1～2 個最需要注意的地方，說明為什麼（例如換課、疲勞、睡眠、重量、配速、心得裡提到的身體感受）。',
+  '3. 給這週剩下幾天或下週的具體建議：哪一天、做什麼、強度怎麼抓。',
+  '4. 有傷病史或提到不舒服時，提醒安全做法，不要做醫療診斷。',
+  '5. 最後一句鼓勵。',
+  '',
+  '規則：只用下面資料裡有的數字，不要編造。資料看不出來的事，不要寫進回饋，改成在最後另外列「想問學員的問題」。',
+  '',
+  '回饋下面，請再用 3 點以內告訴我（教練）：從這週資料看，課表或重量有沒有要調整的地方，理由是什麼。',
+  '',
+  '—— 以下是這週的資料 ——'
+].join('\n');
+
 function claudeSummary_(r, st, mon) {
-  const L = [];
+  const L = [CLAUDE_PROMPT_];
+  const td = today_();
+  if (td >= mon && td <= addDays_(mon, 6)) L.push('今天是 ' + md_(td) + '（週' + WDZ_[dow_(td) - 1] + '），這週還沒結束，今天之後的課還沒到。');
   L.push('【' + r.name + '｜' + r.programTitle + '｜第 ' + r.week + ' 週（' + md_(mon) + '–' + md_(addDays_(mon, 6)) + '）' + (r.showDate ? '｜' + (r.showZh || '比賽') + ' ' + r.showDate + '，還有 ' + r.daysToShow + ' 天' : '') + '】');
   if (st.notes) L.push('備註：' + st.notes);
   if (r.profile) L.push('學員資料：半馬 ' + (r.profile.pbHalf || '—') + '、全馬 ' + (r.profile.pbFull || '—') + '、傷病 ' + (r.profile.injuries || '—') + '、目標 ' + (r.profile.goal || '—'));
-  L.push('本週：完成 ' + r.done + '/' + r.train + '，跑量 ' + r.km + ' km，7 天平均體重 ' + (r.w7 == null ? '—' : r.w7) + ' kg，平均疲勞 ' + (r.fat == null ? '—' : r.fat) + '，平均睡眠 ' + (r.slp == null ? '—' : r.slp));
+  const dueTxt = !r.weekOver && r.due < r.train ? '（到今天該練 ' + r.due + ' 天）' : '';
+  const doneDays = {}; r.days.forEach(function (x) { if (x.c && (x.c.status === 'done' || x.c.status === 'partial')) doneDays[x.c.swapTo || x.d] = 1; });
+  const swapLines = r.days.filter(function (x) { return x.c && x.c.swapTo; }).map(function (x) {
+    const own = r.days[x.d - 1];
+    return '週' + WDZ_[x.d - 1] + '做了週' + WDZ_[x.c.swapTo - 1] + '的課' + (own.train && !doneDays[x.d] ? '，週' + WDZ_[x.d - 1] + '原本的「' + own.title + '」這週還沒看到做' : '');
+  });
+  L.push('本週：完成 ' + r.done + '/' + r.train + dueTxt + '，跑量 ' + r.km + ' km，7 天平均體重 ' + (r.w7 == null ? '—' : r.w7) + ' kg，平均疲勞 ' + (r.fat == null ? '—' : r.fat) + '，平均睡眠 ' + (r.slp == null ? '—' : r.slp));
+  if (swapLines.length) L.push('換課：' + swapLines.join('；'));
   L.push('');
   r.days.forEach(function (x) {
     const c = x.c, st2 = c ? (c.runStatus || c.liftStatus ? '跑步' + (PART_ZH[c.runStatus] || '—') + '・重訓' + (PART_ZH[c.liftStatus] || '—') : STATUS_ZH[c.status] || '已回報') : ({ missed: '未回報', future: '—', today: '今天', off: '休息日' })[x.state];

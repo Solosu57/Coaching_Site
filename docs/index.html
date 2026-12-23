@@ -127,6 +127,9 @@ h1{font-size:26px}h2{font-size:17px}
 .dd .lift{display:block}.dd .note{background:var(--c2);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:14px;line-height:1.7;white-space:pre-line}
 .dd .plan{margin:12px 0 0;padding-left:18px;font-size:13.5px;line-height:1.8;color:var(--mu)}
 .dd .acts{margin-top:16px;display:flex;flex-direction:column;gap:8px}.dd .rmsg{font-size:13px;color:var(--mu);min-height:18px}
+.vers{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0 8px}
+.vers button{border:0;font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;background:var(--c2);color:var(--tx);cursor:pointer}
+.vers button.on{background:var(--ac);color:#2E2A25}
 .strip i{display:block;font-style:normal;font-size:10px;margin-top:1px;opacity:.85}
 .mets{font-size:13px;color:var(--tx);margin-top:10px;line-height:1.7}
 .flags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
@@ -1099,8 +1102,15 @@ function coachCard(r) {
   });
   if (r.profile) dl.append(el("div", `學員資料：半馬 ${r.profile.pbHalf || "—"}、全馬 ${r.profile.pbFull || "—"}、傷病 ${r.profile.injuries || "—"}、目標 ${r.profile.goal || "—"}`));
   det.append(dl); c.append(det);
-  const ta = el("textarea"); ta.value = r.feedback ? r.feedback.text : r.draft; ta.setAttribute("aria-label", r.name + " 的回饋"); c.append(ta);
+  const vs = el("div", null, "vers"); vs.append(el("span", "換一種寫法：", "mut sm"));
+  const ta = el("textarea"); ta.value = r.feedback ? r.feedback.text : r.draft; ta.setAttribute("aria-label", r.name + " 的回饋");
   const msg = el("div", null, "cmsg");
+  [{ key: "full", label: "完整", text: r.draft }].concat(r.variants || []).forEach(v => {
+    const b = el("button", v.label); b.type = "button";
+    b.onclick = () => { ta.value = v.text; vs.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); msg.textContent = "已換成「" + v.label + "」版本（還沒儲存，可以再自己改）"; };
+    vs.append(b);
+  });
+  c.append(vs, ta);
   const btns = el("div", null, "cbtns");
   const mk = (label, cls, fn) => { const b = el("button", label, cls || ""); b.type = "button"; b.onclick = fn; btns.append(b); return b; };
   const save = async publish => {
@@ -1114,8 +1124,8 @@ function coachCard(r) {
   mk(r.feedback && r.feedback.publish ? "更新發布" : "發布給學員", "acc", () => save(true));
   mk("存草稿", "", () => save(false));
   mk("複製回饋", "", () => copyText(ta.value, msg));
-  mk("重新產生草稿", "", () => { ta.value = r.draft; msg.textContent = "已換成自動草稿（還沒儲存）"; });
-  mk("複製給 Claude 的摘要", "", () => copyText(r.summary, msg));
+
+  mk("複製給 Claude 寫回饋", "", () => copyText(r.summary, msg));
   c.append(btns, msg);
   return c;
 }

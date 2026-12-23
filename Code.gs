@@ -277,6 +277,7 @@ function coachRemind_(p) {
   if (!email || !/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('bad_remind');
   if (!table_('Students').rows.some(s => String(s.email).trim().toLowerCase() === email)) throw new Error('no_student');
   reminderSheet_();
+  let isNew = false;
   const lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
     const t = table_('Reminders');
@@ -285,8 +286,47 @@ function coachRemind_(p) {
       const rec = { email, date, createdAt: Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm') };
       const range = t.sh.getRange(row, 1, 1, t.head.length);
       range.setNumberFormat('@'); range.setValues([t.head.map(k => String(rec[k] !== undefined ? rec[k] : ''))]);
+      isNew = true;
     }
   } finally { lock.releaseLock(); }
-  return { reminded: date };
+  let mailed = false, mailError = '';
+  if (isNew) { try { sendReminderMail_(email, date); mailed = true; } catch (e) { mailError = String(e && e.message || e); } }
+  return { reminded: date, mailed: mailed, mailError: mailError };
+}
+
+const SITE_URL = 'https://solosu57.github.io/Coaching_Site/';
+/** 提醒信的內容（主旨、純文字、HTML）。另外拆出來方便預覽與測試。 */
+function reminderMail_(email, date) {
+  const st = table_('Students').rows.find(s => String(s.email).trim().toLowerCase() === email) || {};
+  const name = String(st.name || '').trim();
+  const d = dow_(date), wd = '一二三四五六日'.charAt(d - 1);
+  const week = weekNo_(st.startDate, monday_(date));
+  const day = table_('Days').rows.find(x => String(x.programId) === String(st.programId) && Number(x.day) === d) || {};
+  const hasEx = table_('Exercises').rows.some(x => String(x.programId) === String(st.programId) && Number(x.day) === d);
+  const title = pickWeek_(String(day.titleZh || ''), week) || (hasEx ? '訓練' : '休息日');
+  const url = SITE_URL + '#log=' + date;
+  const when = md_(date) + '（週' + wd + '）';
+  const subject = '【Solo 教練】' + when + '的訓練還沒回報';
+  const text = (name ? name + '，' : '') + '嗨！\n\n' + when + '「' + title + '」還沒看到你的回報。\n' +
+    '有練、部分完成、或那天休息都可以，花一分鐘補一下，我才能照你的狀況調整下週課表。\n\n' +
+    '點這裡直接補填：' + url + '\n\nSolo 教練';
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const html =
+    '<div style="background:#F3EFE8;padding:24px 12px;font-family:-apple-system,BlinkMacSystemFont,\'PingFang TC\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif">' +
+    '<div style="max-width:440px;margin:0 auto;background:#FFFDF9;border-radius:18px;padding:26px 24px;color:#2E2A25">' +
+    '<div style="font-size:13px;color:#8A8177;letter-spacing:.5px">SOLO 教練 · 回報提醒</div>' +
+    '<div style="font-size:21px;font-weight:600;margin:10px 0 16px">' + esc(name ? name + '，' : '') + '這天還沒回報喔</div>' +
+    '<div style="background:#F6DDD5;border-radius:12px;padding:14px 16px;margin-bottom:16px">' +
+    '<div style="font-size:13px;color:#7A3B2E">' + esc(when) + '</div>' +
+    '<div style="font-size:17px;font-weight:600;color:#5A1C12;margin-top:2px">' + esc(title) + '</div></div>' +
+    '<div style="font-size:15px;line-height:1.8">有練、部分完成、或那天休息都可以，花一分鐘補一下，我才能照你的狀況調整下週課表。</div>' +
+    '<a href="' + esc(url) + '" style="display:block;text-align:center;background:#D9C3A0;color:#2E2A25;text-decoration:none;font-weight:600;font-size:16px;border-radius:999px;padding:14px 0;margin:22px 0 14px">打開網站補回報</a>' +
+    '<div style="font-size:12.5px;color:#8A8177;line-height:1.7">按鈕會直接打開那天的回報表單。補完之後網站首頁的提醒會自動消失。</div>' +
+    '<div style="font-size:14px;margin-top:18px">Solo 教練</div></div></div>';
+  return { to: email, subject: subject, text: text, html: html };
+}
+function sendReminderMail_(email, date) {
+  const m = reminderMail_(email, date);
+  MailApp.sendEmail({ to: m.to, subject: m.subject, body: m.text, htmlBody: m.html, name: 'Solo 教練', replyTo: COACH_EMAILS[0] });
 }
 

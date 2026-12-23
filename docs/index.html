@@ -629,6 +629,8 @@ async function load() {
     const h = location.hash.slice(1);
     if (h === "coach" && data.coach) { show("coach"); return; }
     if (!data.profile && !skipProfile() && !data.coach) { show("prof"); return; }
+    const lm = /^log=(\d{4}-\d{2}-\d{2})$/.exec(h);
+    if (lm && lm[1] <= ymd(new Date())) { history.replaceState(null, "", location.pathname); prevView = "home"; $("date").value = lm[1]; presetDay = dayOf(lm[1]); formDate = null; show("log"); return; }
     show(["plan", "log", "progress", "me"].includes(h) ? h : "home");
     maybeWelcome();
   } catch (e) { showGate(t().offline); }
@@ -1145,7 +1147,7 @@ function openDay(r, x, redraw) {
       b.disabled = true; msg.textContent = "送出中…";
       try {
         const res = await api("coachRemind", { remind: { email: r.email, date: x.date } });
-        if (res.ok) { x.reminded = true; b.textContent = "已提醒，學員打開網站會看到"; b.className = "btn ghost"; msg.textContent = "學員首頁會出現「教練提醒你補回報」，補完就自動消失。"; redraw(); }
+        if (res.ok) { x.reminded = true; b.textContent = "已提醒，學員打開網站會看到"; b.className = "btn ghost"; msg.textContent = (res.mailed ? "已寄提醒信到學員的 Gmail。" : res.mailError ? "提醒已存，但信沒寄出（" + res.mailError + "）。" : "") + "學員首頁也會出現「教練提醒你補回報」，補完就自動消失。"; redraw(); }
         else { msg.textContent = "送出失敗：" + res.error; b.disabled = false; }
       } catch (e) { msg.textContent = t().offline; b.disabled = false; }
     };

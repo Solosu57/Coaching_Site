@@ -306,15 +306,15 @@ function reminderMail_(email, date) {
   const title = pickWeek_(String(day.titleZh || ''), week) || (hasEx ? '訓練' : '休息日');
   const url = SITE_URL + '#log=' + date;
   const when = md_(date) + '（週' + wd + '）';
-  const subject = '【Solo 教練】' + when + '的訓練還沒回報';
+  const subject = '【Solo大乾哥】' + when + '的訓練還沒回報';
   const text = (name ? name + '，' : '') + '嗨！\n\n' + when + '「' + title + '」還沒看到你的回報。\n' +
     '有練、部分完成、或那天休息都可以，花一分鐘補一下，我才能照你的狀況調整下週課表。\n\n' +
-    '點這裡直接補填：' + url + '\n\nSolo 教練';
+    '點這裡直接補填：' + url + '\n\nSolo大乾哥';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const html =
     '<div style="background:#F3EFE8;padding:24px 12px;font-family:-apple-system,BlinkMacSystemFont,\'PingFang TC\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif">' +
     '<div style="max-width:440px;margin:0 auto;background:#FFFDF9;border-radius:18px;padding:26px 24px;color:#2E2A25">' +
-    '<div style="font-size:13px;color:#8A8177;letter-spacing:.5px">SOLO 教練 · 回報提醒</div>' +
+    '<div style="font-size:13px;color:#8A8177;letter-spacing:.5px">Solo大乾哥 · 回報提醒</div>' +
     '<div style="font-size:21px;font-weight:600;margin:10px 0 16px">' + esc(name ? name + '，' : '') + '這天還沒回報喔</div>' +
     '<div style="background:#F6DDD5;border-radius:12px;padding:14px 16px;margin-bottom:16px">' +
     '<div style="font-size:13px;color:#7A3B2E">' + esc(when) + '</div>' +
@@ -322,11 +322,11 @@ function reminderMail_(email, date) {
     '<div style="font-size:15px;line-height:1.8">有練、部分完成、或那天休息都可以，花一分鐘補一下，我才能照你的狀況調整下週課表。</div>' +
     '<a href="' + esc(url) + '" style="display:block;text-align:center;background:#D9C3A0;color:#2E2A25;text-decoration:none;font-weight:600;font-size:16px;border-radius:999px;padding:14px 0;margin:22px 0 14px">打開網站補回報</a>' +
     '<div style="font-size:12.5px;color:#8A8177;line-height:1.7">按鈕會直接打開那天的回報表單。補完之後網站首頁的提醒會自動消失。</div>' +
-    '<div style="font-size:14px;margin-top:18px">Solo 教練</div></div></div>';
+    '<div style="font-size:14px;margin-top:18px">Solo大乾哥</div></div></div>';
   return { to: email, subject: subject, text: text, html: html };
 }
 function sendReminderMail_(email, date) {
   const m = reminderMail_(email, date);
-  MailApp.sendEmail({ to: m.to, subject: m.subject, body: m.text, htmlBody: m.html, name: 'Solo 教練', replyTo: COACH_EMAILS[0] });
+  MailApp.sendEmail({ to: m.to, subject: m.subject, body: m.text, htmlBody: m.html, name: 'Solo大乾哥', replyTo: COACH_EMAILS[0] });
 }
 

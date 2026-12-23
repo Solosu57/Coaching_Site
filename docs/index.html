@@ -306,11 +306,11 @@ button:active{transform:scale(.95)}
 .setbtns button:active,.stp button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--kb)}
 .nav .plus:active{transform:scale(.9)}
 /* 凹進去的輸入格 */
-.box,input.fin,textarea.fin{background:var(--well);border:1.5px solid transparent;border-radius:12px;box-shadow:inset 0 2px 4px rgba(0,0,0,.22);transition:border-color .15s,box-shadow .15s}
+input.box,input.fin,textarea.fin{background:var(--well);border:1.5px solid transparent;border-radius:12px;box-shadow:inset 0 2px 4px rgba(0,0,0,.22);transition:border-color .15s,box-shadow .15s}
 input.fin{--fpad:24px;padding:6px 12px;height:48px}
 textarea.fin{padding:10px 12px}
-.box{height:40px}
-.box:focus,input.fin:focus,textarea.fin:focus{outline:none;border-color:var(--ac);box-shadow:inset 0 2px 4px rgba(0,0,0,.22),0 0 0 4px var(--glow)}
+input.box{height:40px}
+input.box:focus,input.fin:focus,textarea.fin:focus{outline:none;border-color:var(--ac);box-shadow:inset 0 2px 4px rgba(0,0,0,.22),0 0 0 4px var(--glow)}
 #runCard input.fin{width:calc(100% - 2.4em)!important}
 #runCard #runTime{width:100%!important}
 #runCard #runPace{width:calc(50% - 2.6em)!important;min-width:6.5em}
@@ -318,7 +318,7 @@ textarea.fin{padding:10px 12px}
 .stp{display:inline-flex;gap:4px;flex:none}
 .stp button{width:32px;height:34px;border:0;border-radius:10px;background:var(--c2);color:var(--tx);font-size:17px;line-height:1;padding:0}
 .setr{gap:5px}
-.setr .box{flex:1 1 52px;width:auto;min-width:42px;max-width:64px}
+.setr input.box{flex:1 1 52px;width:auto;min-width:42px;max-width:64px}
 .setr .sn{flex:none}
 @media (max-width:360px){.setr .sn{width:36px;font-size:12px}.stp button{width:28px}}
 /* 疲勞色塊：1 綠 → 10 紅 */
@@ -500,6 +500,7 @@ textarea.fin{padding:10px 12px}
       <div class="set"><span data-t="language"></span><div class="seg" id="mLang"></div></div>
       <div class="set" style="border-top:1px solid var(--line)"><span data-t="theme"></span><div class="seg" id="mTheme"></div></div>
       <div class="set" style="border-top:1px solid var(--line)"><span><span data-t="sound"></span> <button type="button" class="tag" id="mListen" style="border:0;margin-left:4px" data-t="listen"></button></span><div class="seg" id="mSound"></div></div>
+      <div id="mPackRow" style="padding:4px 0 12px"><div class="mut sm" style="margin-bottom:8px" data-t="packLb"></div><div class="seg mini" id="mPack"></div></div>
       <div class="set" id="mVibRow" style="border-top:1px solid var(--line)" hidden><span data-t="vib"></span><div class="seg" id="mVib"></div></div>
     </div>
     <button class="btn acc" id="toCoach" style="margin-top:16px" hidden>教練後台</button>
@@ -562,7 +563,7 @@ const T = {
     trend: "體重趨勢", trendKey: "淡線：每天　粗線：7 天平均", ranges: ["2 週", "1 個月", "全部"], needMore: "多記錄幾天就會出現趨勢",
     avgFat: "平均疲勞", liftProg: "近 4 週動作進步", recent: "最近的回報", none: "還沒有紀錄",
     fbWeek: w => `教練的回饋 · ${w} 這週`, myProgram: "我的課程", language: "語言", theme: "外觀",
-    langs: ["中文", "English"], themes: ["深色", "淺色"], sound: "按鍵音效", vib: "震動回饋", offOn: ["關", "開"], listen: "試聽", pg: { st: "狀況", lift: (a, b) => `重量 ${a}/${b}`, run: "跑步", fat: "疲勞", note: "心得" }, signOut: "登出", wd: ["一", "二", "三", "四", "五", "六", "日"]
+    langs: ["中文", "English"], themes: ["深色", "淺色"], sound: "按鍵音效", vib: "震動回饋", packLb: "音色（點一下就能試聽）", packs: ["溫潤", "木質", "水滴", "清脆", "柔和"], offOn: ["關", "開"], listen: "試聽", pg: { st: "狀況", lift: (a, b) => `重量 ${a}/${b}`, run: "跑步", fat: "疲勞", note: "心得" }, signOut: "登出", wd: ["一", "二", "三", "四", "五", "六", "日"]
   },
   en: {
     inapp: "Google sign-in doesn't work inside the LINE, Instagram or Facebook browser. Tap ⋯ and choose Open in browser, or copy the link into Safari or Chrome.", copyLink: "Copy link", copied: "Copied. Paste it into Safari or Chrome",
@@ -599,7 +600,7 @@ const T = {
     trend: "Weight trend", trendKey: "Thin line: daily   Thick line: 7-day average", ranges: ["2 wk", "1 mo", "All"], needMore: "Log a few days to see your trend",
     avgFat: "Avg fatigue", liftProg: "Lift progress · 4 weeks", recent: "Recent check-ins", none: "No check-ins yet",
     fbWeek: w => `From your coach · week of ${w}`, myProgram: "My program", language: "Language", theme: "Appearance",
-    langs: ["中文", "English"], themes: ["Dark", "Light"], sound: "Button sounds", vib: "Vibration", offOn: ["Off", "On"], listen: "Preview", pg: { st: "Status", lift: (a, b) => `Lifts ${a}/${b}`, run: "Run", fat: "Fatigue", note: "Notes" }, signOut: "Sign out", wd: ["M", "T", "W", "T", "F", "S", "S"], wdLong: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+    langs: ["中文", "English"], themes: ["Dark", "Light"], sound: "Button sounds", vib: "Vibration", packLb: "Sound style (tap to preview)", packs: ["Warm", "Wood", "Drop", "Glass", "Soft"], offOn: ["Off", "On"], listen: "Preview", pg: { st: "Status", lift: (a, b) => `Lifts ${a}/${b}`, run: "Run", fat: "Fatigue", note: "Notes" }, signOut: "Sign out", wd: ["M", "T", "W", "T", "F", "S", "S"], wdLong: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
   }
 };
 
@@ -999,31 +1000,66 @@ function audio() {
   if (actx.state === "suspended") actx.resume();
   return actx;
 }
-function tone(a, t0, f, dur, peak, type, rev, f2) {
+function tone(a, t0, f, dur, peak, type, rev, f2, lpf) {
   const o = a.createOscillator(), g = a.createGain(), lp = a.createBiquadFilter();
   o.type = type || "sine"; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur * .6);
-  lp.type = "lowpass"; lp.frequency.value = 3200;
+  lp.type = "lowpass"; lp.frequency.value = lpf || 3200;
   g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(peak, t0 + .004); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
   o.connect(lp).connect(g); g.connect(a.destination); if (rev && verb) g.connect(verb);
   o.start(t0); o.stop(t0 + dur + .05);
 }
-function fx(kind, force) {
-  if (prefs.sound || force) {
+function noise(a, t0, dur, peak, bp, q) {
+  const n = Math.ceil(a.sampleRate * dur), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4);
+  const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  src.buffer = buf; f.type = "bandpass"; f.frequency.value = bp; f.Q.value = q || 6; g.gain.value = peak;
+  src.connect(f).connect(g).connect(a.destination); src.start(t0);
+}
+const bell = (a, t0, f, dur, p, rev) => [[1, p], [2, p * .32], [3.01, p * .11]].forEach(([m, q]) => tone(a, t0, f * m, dur, q, "sine", rev));
+/* 五種音色：tap 一般按鈕、pick 選選項、light －／＋、success 送出成功 */
+const PACKS = {
+  warm: {
+    tap: (a, t) => { tone(a, t, 520, .09, .09, "sine", false, 360); tone(a, t, 1040, .05, .02, "triangle"); },
+    pick: (a, t) => { tone(a, t, 740, .16, .07, "sine", true); tone(a, t, 1480, .1, .018, "triangle"); },
+    light: (a, t) => tone(a, t, 1250, .05, .045, "sine", false, 1050),
+    success: (a, t) => { bell(a, t, 1318.5, .9, .11, true); bell(a, t + .09, 1975.5, .9, .11, true); }
+  },
+  wood: {
+    tap: (a, t) => { noise(a, t, .04, .5, 1700, 9); tone(a, t, 230, .06, .05, "sine"); },
+    pick: (a, t) => { noise(a, t, .05, .45, 2300, 12); tone(a, t, 880, .09, .05, "sine", false, null, 2000); },
+    light: (a, t) => noise(a, t, .025, .3, 3200, 10),
+    success: (a, t) => { [784, 1175].forEach((f, i) => { tone(a, t + i * .1, f, .45, .1, "sine", true); tone(a, t + i * .1, f * 4, .08, .03, "sine"); }); }
+  },
+  drop: {
+    tap: (a, t) => tone(a, t, 600, .08, .08, "sine", false, 1100),
+    pick: (a, t) => tone(a, t, 800, .1, .08, "sine", true, 1500),
+    light: (a, t) => tone(a, t, 1200, .045, .04, "sine", false, 1800),
+    success: (a, t) => [900, 1200, 1600].forEach((f, i) => tone(a, t + i * .08, f, .22, .07, "sine", true, f * 1.6))
+  },
+  glass: {
+    tap: (a, t) => { tone(a, t, 2400, .035, .04, "sine", false, null, 6000); tone(a, t, 3600, .02, .015, "sine", false, null, 6000); },
+    pick: (a, t) => tone(a, t, 1760, .3, .05, "sine", true, null, 6000),
+    light: (a, t) => tone(a, t, 3000, .022, .028, "sine", false, null, 6000),
+    success: (a, t) => { bell(a, t, 2093, 1.2, .07, true); bell(a, t + .11, 2637, 1.2, .07, true); }
+  },
+  soft: {
+    tap: (a, t) => tone(a, t, 300, .08, .14, "sine", false, 150, 900),
+    pick: (a, t) => { tone(a, t, 440, .14, .09, "triangle", true, null, 1500); tone(a, t, 880, .08, .02, "sine"); },
+    light: (a, t) => tone(a, t, 500, .045, .08, "sine", false, 300, 1200),
+    success: (a, t) => [523.3, 659.3, 784].forEach((f, i) => tone(a, t + i * .04, f, .75, .07, "triangle", true, null, 1800))
+  }
+};
+const PACK_KEYS = ["warm", "wood", "drop", "glass", "soft"];
+function fx(kind, force, pack) {
+  if (prefs.sound !== false || force) {
     try {
-      const a = audio(); if (a) {
-        const t0 = a.currentTime + .005;
-        if (kind === "success") {
-          [[1318.5, 0], [1975.5, .09]].forEach(([f, d]) => { [[1, .11], [2, .035], [3.01, .012]].forEach(([m, p]) => tone(a, t0 + d, f * m, .9, p, "sine", true)); });
-        } else if (kind === "light") tone(a, t0, 1250, .05, .045, "sine", false, 1050);
-        else if (kind === "pick") { tone(a, t0, 740, .16, .07, "sine", true); tone(a, t0, 1480, .1, .018, "triangle", false); }
-        else { tone(a, t0, 520, .09, .09, "sine", false, 360); tone(a, t0, 1040, .05, .02, "triangle", false); }
-      }
+      const a = audio(); if (a) { const P = PACKS[pack || prefs.pack] || PACKS.warm; (P[kind] || P.tap)(a, a.currentTime + .005); }
     } catch (e) {}
   }
-  if (navigator.vibrate && prefs.vib !== false) navigator.vibrate(kind === "success" ? [35, 70, 50] : kind === "light" ? 20 : 30);
+  if (!force && navigator.vibrate && prefs.vib !== false) navigator.vibrate(kind === "success" ? [35, 70, 50] : kind === "light" ? 20 : 30);
 }
 document.addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b || b.disabled || b.id === "saveBtn" || b.id === "mListen" || b.closest("#mSound,#mVib")) return;
+  const b = e.target.closest("button"); if (!b || b.disabled || b.id === "saveBtn" || b.id === "mListen" || b.closest("#mSound,#mVib,#mPack")) return;
   fx(b.closest(".stp,.step") ? "light" : b.closest(".seg,.dots,.days") ? "pick" : "tap");
 });
 function updProg() {
@@ -1041,7 +1077,8 @@ function updProg() {
   $("saveBtn").classList.toggle("wait", !st);
 }
 $("form").addEventListener("input", updProg);
-$("mListen").onclick = e => { e.stopPropagation(); fx("tap", true); setTimeout(() => fx("pick", true), 260); setTimeout(() => fx("light", true), 520); setTimeout(() => fx("success", true), 800); };
+const demo = pk => { fx("tap", true, pk); setTimeout(() => fx("pick", true, pk), 260); setTimeout(() => fx("light", true, pk), 520); setTimeout(() => fx("success", true, pk), 800); };
+$("mListen").onclick = e => { e.stopPropagation(); demo(); };
 $("runKm").addEventListener("input", autoPace);
 $("runTime").addEventListener("input", autoPace);
 $("runTime").addEventListener("blur", () => { const v = $("runTime").value; if (v.trim()) $("runTime").value = normTime(v); autoPace(); });
@@ -1395,7 +1432,9 @@ function renderMe() {
   const seg = (id, labels, cur, fn) => { const b = $(id); b.textContent = ""; labels.forEach((l, i) => { const x = el("button", l); x.type = "button"; x.classList.toggle("on", i === cur); x.onclick = () => fn(i); b.append(x); }); };
   seg("mLang", t().langs, lang === "zh" ? 0 : 1, i => setLang(i ? "en" : "zh"));
   seg("mTheme", t().themes, document.documentElement.dataset.theme === "dark" ? 0 : 1, i => setTheme(i ? "light" : "dark"));
-  seg("mSound", t().offOn, prefs.sound ? 1 : 0, i => { prefs.sound = !!i; savePrefs(); renderMe(); if (i) fx("success"); });
+  seg("mSound", t().offOn, prefs.sound === false ? 0 : 1, i => { prefs.sound = !!i; savePrefs(); renderMe(); if (i) fx("success"); });
+  $("mPackRow").hidden = prefs.sound === false;
+  seg("mPack", t().packs, Math.max(0, PACK_KEYS.indexOf(prefs.pack || "warm")), i => { prefs.pack = PACK_KEYS[i]; savePrefs(); renderMe(); demo(PACK_KEYS[i]); });
   $("mVibRow").hidden = !navigator.vibrate;
   seg("mVib", t().offOn, prefs.vib === false ? 0 : 1, i => { prefs.vib = !!i; savePrefs(); renderMe(); if (i) fx("tap"); });
   const pf = data.profile, box = $("mProfile"); box.textContent = "";

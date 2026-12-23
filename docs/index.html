@@ -117,7 +117,7 @@ h1{font-size:26px}h2{font-size:17px}
 .strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px}
 .strip>div,.strip button.x{border-radius:8px;text-align:center;font-size:12px;padding:6px 0 4px;background:var(--c2);color:var(--mu);position:relative}
 .strip .done{background:#8CC084;color:#1F3A1C}.strip .partial{background:#EFD27A;color:#4A3B10}.strip .missed{background:#E7907F;color:#5A1C12}
-.strip .rest,.strip .off{background:var(--c2)}.strip .today{outline:2px solid var(--ac)}.strip .future{opacity:.5}
+.strip .rest,.strip .off{background:var(--c2)}.strip .today,.strip .todo{outline:2px solid var(--ac)}.strip .future{opacity:.5}
 .strip button{border:0;font:inherit;border-radius:8px;text-align:center;font-size:12px;padding:6px 0 4px;background:var(--c2);color:var(--mu);position:relative;cursor:pointer;width:100%}
 .strip button:active{transform:scale(.96)}
 .strip .rem::after{content:"";position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#C0533F}
@@ -485,7 +485,7 @@ const T = {
     fAvail: "可以練的時間", fAvailPh: "例如：平日晚上 7 點後，週末都可以", fGoal: "目標", fGoalPh: "例如：HYROX 雙人賽 1 小時內完賽", fOther: "其他想讓教練知道的",
     profSave: "送出資料", pick: "請選擇", later: "之後再填", profSaved: "已儲存，謝謝！", myProfile: "我的資料", edit: "修改", profEmpty: "還沒填。", profBanner: "還沒填學員資料，點這裡填一下（約 2 分鐘）", swapped: w => `對調：今天做週${w}的課，教練會在試算表看到`, swapHome: w => `對調 · 週${w}的課`, swapTag: w => `做週${w}的課`,
     checkin: "今日回報", weight: "早上空腹體重", avgHint: v => `7 天平均 ${v} kg`, session: "今天的訓練",
-    st: { done: "完成", partial: "部分完成", rest: "休息" },
+    st: { done: "完成", partial: "部分完成", todo: "還沒練", rest: "休息" }, pickSt: "先選今天的訓練狀況（完成、部分完成、還沒練或休息）", pickParts: "先選跑步和重訓各做到哪裡",
     lifts: "主要動作 · 每一組的重量和次數", run: "跑步 · 距離與配速", fatigue: "疲勞程度（1 很有精神，10 很累）",
     sleep: "睡眠", hrs: "小時", cycle: "生理期第幾天（選填）", dayU: "天", notes: "今天的心得", notesPh: "痠痛、精神、哪個動作做對了…",
     save: "送出今天的紀錄", update: "更新這天的紀錄", saving: "儲存中…", saved: "已送出，辛苦了！", saveFail: "儲存失敗，請再試一次。",
@@ -522,7 +522,7 @@ const T = {
     fAvail: "When you can train", fAvailPh: "e.g. weekday evenings after 7, weekends", fGoal: "Goal", fGoalPh: "e.g. HYROX doubles under 1 hour", fOther: "Anything else for your coach",
     profSave: "Save", pick: "Choose", later: "Later", profSaved: "Saved. Thanks!", myProfile: "About me", edit: "Edit", profEmpty: "Not filled in yet.", profBanner: "Tell your coach about you (about 2 minutes)", swapped: w => `Swapped: doing ${w}'s session today. Your coach will see this.`, swapHome: w => `Swapped · ${w}'s session`, swapTag: w => `${w}'s session`,
     checkin: "Check-in", weight: "Morning weight, fasted", avgHint: v => `7-day average ${v} kg`, session: "Today's session",
-    st: { done: "Done", partial: "Partial", rest: "Rest" },
+    st: { done: "Done", partial: "Partial", todo: "Not yet", rest: "Rest" }, pickSt: "Pick how today's session went first", pickParts: "Pick how the run and the strength part went",
     lifts: "Key lifts · weight and reps for each set", run: "Run · distance and pace", fatigue: "Fatigue (1 = fresh, 10 = exhausted)",
     sleep: "Sleep", hrs: "hrs", cycle: "Cycle day (optional)", dayU: "", notes: "Notes", notesPh: "Soreness, energy, what clicked…",
     save: "Save today's check-in", update: "Update this check-in", saving: "Saving…", saved: "Saved. Nice work!", saveFail: "Couldn't save. Please try again.",
@@ -704,7 +704,7 @@ function renderHome() {
   const today = ymd(new Date()), d = dayOf(today), p = data.program || {};
   const hp = $("hProfile"); hp.textContent = "";
   if (!data.profile) { const b = el("button", t().profBanner, "tip"); b.type = "button"; b.style.cssText = "width:100%;text-align:left;border:0;padding-right:14px;font:inherit;font-size:14px"; b.onclick = () => show("prof"); hp.append(b); }
-  (data.reminders || []).filter(ds => ds < today || ds === today).filter(ds => !data.checkins.find(c => c.date === ds)).forEach(ds => {
+  (data.reminders || []).filter(ds => ds < today || ds === today).filter(ds => !data.checkins.find(c => c.date === ds && c.status !== "todo")).forEach(ds => {
     const b = el("button", null, "tip"); b.type = "button"; b.style.cssText = "width:100%;text-align:left;border:0;padding-right:14px;font:inherit;font-size:14px;background:#F6DDD5;color:#5A1C12";
     b.append(el("b", "教練提醒你補回報"), el("br"), `${dateLabel(ds)}（週${T.zh.wd[dayOf(ds) - 1]}）的訓練還沒送出，點這裡補填`);
     b.onclick = () => { prevView = view; $("date").value = ds; presetDay = dayOf(ds); formDate = null; show("log"); };
@@ -722,7 +722,7 @@ function renderHome() {
     $("hStage").textContent = L(p, "stage");
   }
   $("hWd").textContent = lang === "zh" ? "週" + T.zh.wd[d - 1] : new Date().toLocaleDateString("en-US", { weekday: "long" });
-  const pd = todayPlan(), ex = exFor(pd), done = data.checkins.find(c => c.date === today);
+  const pd = todayPlan(), ex = exFor(pd), done = data.checkins.find(c => c.date === today && c.status !== "todo");
   $("hTitle").textContent = ex.length ? L(dayRow(pd), "title") : t().rest;
   $("hSub").textContent = (pd !== d ? t().swapHome(wdName(pd)) + " · " : "") + daySub(pd);
   const go = $("hGo");
@@ -813,7 +813,7 @@ function renderPlan() {
 /* ----- check-in ----- */
 function drawStatus() {
   const box = $("status"); box.textContent = "";
-  ["done", "partial", "rest"].forEach(k => { const b = el("button", t().st[k]); b.type = "button"; b.classList.toggle("on", k === status); b.onclick = () => { status = k; drawStatus(); }; box.append(b); });
+  ["done", "partial", "todo", "rest"].forEach(k => { const b = el("button", t().st[k]); b.type = "button"; b.classList.toggle("on", k === status); b.onclick = () => { status = k; drawStatus(); }; box.append(b); });
   box.hidden = bothParts; $("parts").hidden = !bothParts;
   [["runSt", () => runSt, v => runSt = v], ["liftSt", () => liftSt, v => liftSt = v]].forEach(([id, get, set]) => {
     const pb = $(id); pb.textContent = "";
@@ -830,7 +830,7 @@ function drawPlanDays(ds) {
     const k = i + 1, b = el("button", w); b.type = "button";
     b.setAttribute("aria-label", L(dayRow(k), "title") || w);
     b.classList.toggle("on", k === planDay); b.classList.toggle("today", k === own); b.classList.toggle("done", done.has(k));
-    b.onclick = () => { if (planDay === k) return; planDay = k; const st = exFor(k).length ? "done" : "rest"; status = st; fillForm(); };
+    b.onclick = () => { if (planDay === k) return; planDay = k; if (!exFor(k).length) status = "rest"; else if (status === "rest") status = ""; fillForm(); };
     box.append(b);
   });
   $("swapNote").hidden = planDay === own;
@@ -849,8 +849,8 @@ function fillForm() {
   if (fresh) {
     $("weight").value = e?.weight ?? ""; $("runKm").value = e?.runKm ?? ""; $("runPace").value = e?.runPace ?? "";
     $("sleep").value = e?.sleep ?? ""; $("cycle").value = e?.cycle ?? ""; $("notes").value = e?.notes ?? "";
-    status = e?.status || (ex.length ? "done" : "rest"); fatigue = e?.fatigue ?? null;
-    runSt = e?.runStatus || "done"; liftSt = e?.liftStatus || "done";
+    status = e?.status || (ex.length ? "" : "rest"); fatigue = e?.fatigue ?? null;
+    runSt = e?.runStatus || ""; liftSt = e?.liftStatus || "";
   }
   bothParts = ex.some(isRun) && ex.some(x => !isRun(x));
   const noCycle = /^(true|是|1)$/i.test(String((data.program || {})["隱藏生理期"] ?? ""));
@@ -905,16 +905,17 @@ const fitAll = () => document.querySelectorAll(".winput,input.fin").forEach(fit)
 document.querySelectorAll(".winput,input.fin").forEach(i => i.addEventListener("input", () => fit(i)));
 const bump = dlt => { const w = num($("weight").value) ?? (data.checkins.find(c => c.weight != null)?.weight ?? 50); $("weight").value = (Math.round((w + dlt) * 10) / 10).toFixed(1); fit($("weight")); };
 $("wUp").onclick = () => bump(0.1); $("wDn").onclick = () => bump(-0.1);
-const combine = (a, b) => a === "done" && b === "done" ? "done" : (a === "none" && b === "none" ? "rest" : "partial");
+const combine = (a, b) => a === "done" && b === "done" ? "done" : (a === "none" && b === "none" ? "todo" : "partial");
 let preOk = false;
 $("form").addEventListener("submit", async ev => {
   ev.preventDefault();
   const date = $("date").value;
+  if (bothParts ? !(runSt && liftSt) : !status) { $("toast").textContent = bothParts ? t().pickParts : t().pickSt; $(bothParts ? "parts" : "status").scrollIntoView({ block: "center", behavior: "smooth" }); return; }
   if (!preOk) {
     const miss = [];
-    const lw = !$("liftCard").hidden && (!bothParts || liftSt !== "none") && (bothParts ? true : status !== "rest");
+    const lw = !$("liftCard").hidden && (!bothParts || liftSt !== "none") && (bothParts ? true : status !== "rest" && status !== "todo");
     if (lw && ![...document.querySelectorAll("#lifts .kg")].some(i => i.value)) miss.push(t().preNoLifts);
-    if (!$("notes").value.trim()) miss.push(t().preNoNotes);
+    if (!$("notes").value.trim() && (bothParts ? combine(runSt, liftSt) : status) !== "todo") miss.push(t().preNoNotes);
     if (miss.length) {
       const body = el("div"); body.append(el("h3", t().preH)); miss.forEach(m => body.append(el("p", "・" + m)));
       const btns = el("div", null, "btns"), back = el("button", t().goBack, "btn ghost"), go = el("button", t().sendAnyway, "btn acc");
@@ -1027,7 +1028,7 @@ $("pform").addEventListener("submit", async ev => {
 
 /* ----- 教練後台 ----- */
 let coachData = null, coachWeek = null, coachFilter = "all";
-const CST = { done: "完成", partial: "部分", rest: "休息", missed: "沒回報", future: "", today: "今天", off: "休" };
+const CST = { done: "完成", partial: "部分", rest: "休息", missed: "沒回報", future: "", today: "今天", todo: "還沒練", off: "休" };
 async function loadCoach(week) {
   $("cMsg").textContent = "載入中…"; $("cList").textContent = "";
   try {
@@ -1146,12 +1147,14 @@ function openDay(r, x, redraw) {
     add("睡眠", k.sleep != null ? k.sleep + " 小時" : "");
     box.append(dl);
     if (k.notes) box.append(el("div", k.notes.replace(/^【做週.的課】\s*/, ""), "note"));
-  } else {
+  }
+  if (k && k.status === "todo") box.append(el("p", "只記了體重等資料，訓練還沒做。", "mut sm"));
+  if (!k) {
     box.append(el("p", x.state === "future" ? "這天還沒到。" : x.state === "off" ? "休息日，沒有回報。" : "這天還沒有回報。", "mut sm"));
   }
   if (x.plan && x.plan.length) { const ul = el("ul", null, "plan"); x.plan.forEach(p => ul.append(el("li", p.name + (p.sets ? "　" + p.sets : "")))); box.append(el("div", "當天課表", "lb"), ul); box.lastChild.previousSibling.style.marginTop = "14px"; }
   const acts = el("div", null, "acts"), msg = el("div", null, "rmsg");
-  if (!k && x.state !== "future") {
+  if ((!k || k.status === "todo") && x.state !== "future") {
     const b = el("button", x.reminded ? "已提醒，學員打開網站會看到" : "提醒學員補回報這天", x.reminded ? "btn ghost" : "btn acc"); b.type = "button"; b.disabled = !!x.reminded;
     b.onclick = async () => {
       b.disabled = true; msg.textContent = "送出中…";

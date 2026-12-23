@@ -55,12 +55,13 @@ function weekReport_(st, mon, today, ctx) {
   for (let d = 1; d <= 7; d++) {
     const date = addDays_(mon, d - 1), c = wk.find(function (x) { return x.date === date; }) || null;
     let state;
-    if (c) state = c.status === 'done' ? 'done' : c.status === 'partial' ? 'partial' : 'rest';
+    if (c && c.status !== 'todo') state = c.status === 'done' ? 'done' : c.status === 'partial' ? 'partial' : 'rest';
+    else if (c) state = date < today ? (exFor(d).length ? 'missed' : 'off') : 'todo';
     else if (date > today) state = 'future';
     else if (date === today) state = 'today';
     else state = exFor(d).length ? 'missed' : 'off';
     days.push({
-      d: d, date: date, title: title(d), train: exFor(d).length > 0, state: state, reminded: !c && !!ctx.reminded[email + '|' + date],
+      d: d, date: date, title: title(d), train: exFor(d).length > 0, state: state, reminded: (!c || c.status === 'todo') && !!ctx.reminded[email + '|' + date],
       plan: exFor(d).map(function (x) { return { name: x.nameZh, sets: pickWeek_(x.setsZh, week) }; }),
       c: c ? { status: c.status, runStatus: c.runStatus, liftStatus: c.liftStatus, weight: c.weight, fatigue: c.fatigue, sleep: c.sleep, runKm: c.runKm, runPace: c.runPace, liftsText: c.liftsText, notes: c.notes, swapTo: c.planDay !== d ? c.planDay : 0, swapTitle: c.planDay !== d ? title(c.planDay) : '' } : null
     });
@@ -93,6 +94,7 @@ function weekReport_(st, mon, today, ctx) {
   const pastTrain = days.filter(function (x) { return x.train && x.date < today; }).length;
   if (missedDays.length >= 2) flags.push(missedDays.length + ' 天沒回報');
   if (maxFat != null && maxFat >= 8) flags.push('疲勞最高 ' + maxFat);
+  else if (fat != null && fat >= 7) flags.push('疲勞平均 ' + r1_(fat));
   if (slp != null && slp < 6.5) flags.push('睡眠平均 ' + r1_(slp) + ' 小時');
   if (painNotes.length) flags.push('心得提到不舒服');
   if (!last) flags.push('還沒有任何回報');
@@ -100,7 +102,7 @@ function weekReport_(st, mon, today, ctx) {
   if (!ctx.profiles[email]) flags.push('還沒填學員資料');
   if (maxWeek && week > maxWeek) flags.push('課表該更新了');
   else if (maxWeek && week === maxWeek) flags.push('下週課表還沒排');
-  const care = missedDays.length >= 2 || (maxFat != null && maxFat >= 8) || (slp != null && slp < 6.5) || painNotes.length > 0 || !last || (pastTrain >= 3 && done / pastTrain < 0.5);
+  const care = missedDays.length >= 2 || (maxFat != null && maxFat >= 8) || (fat != null && fat >= 7) || (slp != null && slp < 6.5) || painNotes.length > 0 || !last || (pastTrain >= 3 && done / pastTrain < 0.5);
 
   const pf = ctx.profiles[email];
   const report = {
@@ -141,6 +143,7 @@ function draftFeedback_(r, mon, today) {
     L.push('你' + md_(r.painNotes[0].date) + '提到「' + (t.length > 24 ? t.slice(0, 24) + '…' : t) + '」，現在還好嗎？如果還會痛，那個動作先降重量或先跳過，跟我說位置，我幫你換動作。');
   }
   if (r.maxFat != null && r.maxFat >= 8) L.push('這週疲勞最高到 ' + r.maxFat + ' 分，身體在跟你講話，下週我會把強度稍微收一點，睡眠和吃飯顧好。');
+  else if (r.fat != null && r.fat >= 7) L.push('這週疲勞平均 ' + r.fat + '，偏高，下週輕鬆跑記得真的放輕鬆，不要跑快。');
   if (r.slp != null && r.slp < 6.5) L.push('睡眠平均只有 ' + r.slp + ' 小時，恢復會跟不上，能早點睡就早點睡，這比多練一堂還重要。');
   if (r.last && r.missedDays.length >= 2 && r.done > 0) L.push(wdNames(r.missedDays) + '沒看到回報，如果有練只是忘了填，記得補一下；沒練的話也沒關係，跟我說原因就好。');
 
@@ -200,7 +203,7 @@ function draftVariants_(r, mon, today) {
   if (none) P.push('・練完當天記得回報，沒練也可以填「休息」');
   if (r.missedDays.length) P.push('・' + r.missedDays.map(wd).join('、') + '還沒回報，有練記得補');
   if (r.painNotes.length) P.push('・有不舒服的動作先降重量或跳過，跟我說哪裡');
-  if (r.maxFat != null && r.maxFat >= 8) P.push('・疲勞偏高，輕鬆跑真的放慢（自覺 3–5 分），能多睡就多睡');
+  if (r.maxFat != null && r.maxFat >= 8 || r.fat != null && r.fat >= 7) P.push('・疲勞偏高，輕鬆跑真的放慢（自覺 3–5 分），能多睡就多睡');
   if (r.slp != null && r.slp < 6.5) P.push('・睡眠平均 ' + r.slp + ' 小時，恢復會跟不上，先把睡眠顧好');
   if (nextHard) P.push('・' + wd(nextHard.d) + '「' + nextHard.title + '」是這週的重點課，前一天早點休息');
   if (nextLong && nextLong !== nextHard) P.push('・' + wd(nextLong.d) + '「' + nextLong.title + '」用感覺跑，可以邊跑邊講話的強度');
@@ -212,7 +215,7 @@ function draftVariants_(r, mon, today) {
   if (lastNote) Q.push('・你' + wd(lastNote.d) + '寫「' + lastNote.text + '」，現在感覺怎麼樣？');
   if (r.swaps) Q.push('・這週有換課，是時間不好排嗎？如果某幾天固定不方便，我可以直接把課表調過去。');
   if (r.missedDays.length) Q.push('・' + r.missedDays.map(wd).join('、') + '是有練沒填，還是那天沒辦法練？');
-  if (r.maxFat != null && r.maxFat >= 8) Q.push('・疲勞到 ' + r.maxFat + ' 分那天，是工作累還是練完累？');
+  if (r.maxFat != null && r.maxFat >= 7) Q.push('・疲勞到 ' + r.maxFat + ' 分那天，是工作累還是練完累？');
   if (r.slp != null && r.slp < 7) Q.push('・最近睡得比較少，是工作關係嗎？');
   if (Q.length === 1) Q.push('・這週強度感覺怎麼樣？太輕、剛好、還是太重？', '・有沒有哪個動作做起來怪怪的，或不確定動作對不對？');
   Q.push('回我一下就好，謝謝 🙏');

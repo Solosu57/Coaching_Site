@@ -32,7 +32,7 @@ const SCHEMA = {
   Reminders: ['回報提醒', { email: '學員帳號', date: '日期', createdAt: '建立時間' }],
   Feedback: ['每週回饋', { email: '學員帳號', week: '該週週一', textZh: '回饋內容', textEn: '回饋內容（英）', publish: '給學員看' }]
 };
-const STATUS_ZH = { done: '完成', partial: '部分完成', rest: '休息' };
+const STATUS_ZH = { done: '完成', partial: '部分完成', todo: '還沒練', rest: '休息' };
 const PART_ZH = { done: '完成', partial: '部分完成', none: '未做' };
 const PROFILE_KEYS = ['gender', 'birthYear', 'height', 'bodyWeight', 'experience', 'injuries', 'pb5k', 'pb10k', 'pbHalf', 'pbFull', 'easyPace', 'weeklyKm', 'strength', 'availability', 'goal', 'other'];
 
@@ -162,8 +162,8 @@ function saveCheckin_(student, c) {
   const lifts = Array.isArray(c.lifts) ? c.lifts.slice(0, 80).map(l => ({ ex: text_(l.ex, 80), set: num_(l.set, 1, 20), kg: num_(l.kg, 0, 400), reps: num_(l.reps, 0, 200) })) : [];
   const part = v => ['done', 'partial', 'none'].indexOf(v) >= 0 ? v : '';
   const runStatus = part(c.runStatus), liftStatus = part(c.liftStatus);
-  let status = ['done', 'partial', 'rest'].indexOf(c.status) >= 0 ? c.status : '';
-  if (runStatus && liftStatus) status = runStatus === 'done' && liftStatus === 'done' ? 'done' : (runStatus === 'none' && liftStatus === 'none' ? 'rest' : 'partial');
+  let status = ['done', 'partial', 'todo', 'rest'].indexOf(c.status) >= 0 ? c.status : '';
+  if (runStatus && liftStatus) status = runStatus === 'done' && liftStatus === 'done' ? 'done' : (runStatus === 'none' && liftStatus === 'none' ? 'todo' : 'partial');
   // 動作紀錄：同一個動作的每一組串在一起，例如「六角槓硬舉 60kg×8、65kg×8」
   const byEx = [];
   lifts.filter(l => l.kg !== '' || l.reps !== '').forEach(l => {
@@ -264,7 +264,7 @@ function getReminders_(email) {
   if (!sheet_('Reminders')) return [];
   const since = Utilities.formatDate(new Date(Date.now() - 21 * 864e5), TZ, 'yyyy-MM-dd');
   const done = {};
-  table_('Checkins').rows.forEach(r => { if (String(r.email).trim().toLowerCase() === email) done[String(r.date)] = 1; });
+  table_('Checkins').rows.forEach(r => { if (String(r.email).trim().toLowerCase() === email && statusKey_(r.status) !== 'todo') done[String(r.date)] = 1; });
   const out = [];
   table_('Reminders').rows.forEach(r => {
     const d = String(r.date);

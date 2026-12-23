@@ -115,9 +115,18 @@ h1{font-size:26px}h2{font-size:17px}
 .chip{font-size:12px;padding:3px 10px;border-radius:99px;white-space:nowrap;background:var(--c2)}
 .chip.red{background:#F6D9D3;color:#8C2A1C}.chip.ok{background:#DCEBD5;color:#2F5A2A}.chip.pub{background:var(--ac);color:var(--ai)}
 .strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px}
-.strip div{border-radius:8px;text-align:center;font-size:12px;padding:6px 0 4px;background:var(--c2);color:var(--mu);position:relative}
+.strip>div,.strip button.x{border-radius:8px;text-align:center;font-size:12px;padding:6px 0 4px;background:var(--c2);color:var(--mu);position:relative}
 .strip .done{background:#8CC084;color:#1F3A1C}.strip .partial{background:#EFD27A;color:#4A3B10}.strip .missed{background:#E7907F;color:#5A1C12}
 .strip .rest,.strip .off{background:var(--c2)}.strip .today{outline:2px solid var(--ac)}.strip .future{opacity:.5}
+.strip button{border:0;font:inherit;border-radius:8px;text-align:center;font-size:12px;padding:6px 0 4px;background:var(--c2);color:var(--mu);position:relative;cursor:pointer;width:100%}
+.strip button:active{transform:scale(.96)}
+.strip .rem::after{content:"";position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#C0533F}
+.dd h3{margin:0 0 4px;font-size:18px}.dd .sub{color:var(--mu);font-size:13px;margin-bottom:12px}
+.dd dl{display:grid;grid-template-columns:76px 1fr;gap:8px 10px;margin:0;font-size:14px;line-height:1.6}
+.dd dt{color:var(--mu)}.dd dd{margin:0;white-space:pre-line}
+.dd .lift{display:block}.dd .note{background:var(--c2);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:14px;line-height:1.7;white-space:pre-line}
+.dd .plan{margin:12px 0 0;padding-left:18px;font-size:13.5px;line-height:1.8;color:var(--mu)}
+.dd .acts{margin-top:16px;display:flex;flex-direction:column;gap:8px}.dd .rmsg{font-size:13px;color:var(--mu);min-height:18px}
 .strip i{display:block;font-style:normal;font-size:10px;margin-top:1px;opacity:.85}
 .mets{font-size:13px;color:var(--tx);margin-top:10px;line-height:1.7}
 .flags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
@@ -690,6 +699,12 @@ function renderHome() {
   const today = ymd(new Date()), d = dayOf(today), p = data.program || {};
   const hp = $("hProfile"); hp.textContent = "";
   if (!data.profile) { const b = el("button", t().profBanner, "tip"); b.type = "button"; b.style.cssText = "width:100%;text-align:left;border:0;padding-right:14px;font:inherit;font-size:14px"; b.onclick = () => show("prof"); hp.append(b); }
+  (data.reminders || []).filter(ds => ds < today || ds === today).filter(ds => !data.checkins.find(c => c.date === ds)).forEach(ds => {
+    const b = el("button", null, "tip"); b.type = "button"; b.style.cssText = "width:100%;text-align:left;border:0;padding-right:14px;font:inherit;font-size:14px;background:#F6DDD5;color:#5A1C12";
+    b.append(el("b", "教練提醒你補回報"), el("br"), `${dateLabel(ds)}（週${T.zh.wd[dayOf(ds) - 1]}）的訓練還沒送出，點這裡補填`);
+    b.onclick = () => { prevView = view; $("date").value = ds; presetDay = dayOf(ds); formDate = null; show("log"); };
+    hp.append(b);
+  });
   $("hDate").textContent = dateLabel(today, true);
   $("hHello").textContent = t().hi + (data.student.name || "");
   const showD = p.showDate ? parse(p.showDate) : null;
@@ -1053,7 +1068,13 @@ function coachCard(r) {
   else if (r.feedback) chips.append(el("span", "草稿", "chip"));
   top.append(left, chips); c.append(top);
   const strip = el("div", null, "strip");
-  r.days.forEach(x => { const d = el("div", null, x.state); d.title = x.title; d.append("週" + WDZ[x.d - 1]); d.append(el("i", (x.c && x.c.swapTo ? "↔" : "") + (CST[x.state] || ""))); strip.append(d); });
+  r.days.forEach(x => {
+    const d = el("button", null, x.state + (x.reminded ? " rem" : "")); d.type = "button";
+    d.setAttribute("aria-label", `${r.name} 週${WDZ[x.d - 1]} ${x.title} ${CST[x.state] || ""}`);
+    d.append("週" + WDZ[x.d - 1]); d.append(el("i", (x.c && x.c.swapTo ? "↔" : "") + (x.reminded ? "已提醒" : CST[x.state] || "")));
+    d.onclick = () => openDay(r, x, () => { const nc = coachCard(r); c.replaceWith(nc); });
+    strip.append(d);
+  });
   c.append(strip);
   const w = r.w7 == null ? "—" : r.w7 + " kg" + (r.wPrev != null ? `（${r.w7 - r.wPrev >= 0 ? "+" : ""}${(Math.round((r.w7 - r.wPrev) * 10) / 10).toFixed(1)}）` : "");
   c.append(el("div", `完成 ${r.done}/${r.train} · 跑量 ${r.km} km · 體重 ${w} · 疲勞 ${r.fat ?? "—"} · 睡眠 ${r.slp ?? "—"}`, "mets"));
@@ -1095,6 +1116,43 @@ function coachCard(r) {
   mk("複製給 Claude 的摘要", "", () => copyText(r.summary, msg));
   c.append(btns, msg);
   return c;
+}
+
+/* 教練：點某一天看明細／提醒補回報 */
+function openDay(r, x, redraw) {
+  const k = x.c, box = el("div", null, "dd");
+  box.append(el("h3", `${r.name} · 週${WDZ[x.d - 1]} ${dateLabel(x.date)}`));
+  box.append(el("div", x.title + (x.train ? "" : ""), "sub"));
+  if (k) {
+    const dl = el("dl"), add = (a, b) => { if (b == null || b === "") return; dl.append(el("dt", a)); const v = el("dd"); typeof b === "string" ? v.textContent = b : v.append(b); dl.append(v); };
+    add("狀況", k.runStatus || k.liftStatus ? `跑步：${t().stp[k.runStatus] || "—"}　重訓：${t().stp[k.liftStatus] || "—"}` : (t().st[k.status] || ""));
+    if (k.swapTo) add("換課", `這天做的是週${WDZ[k.swapTo - 1]}的課（${k.swapTitle || ""}）`);
+    if (k.runKm) add("跑步", `${k.runKm} km` + (k.runPace ? `，配速 ${k.runPace}` : ""));
+    if (k.liftsText) add("重訓", k.liftsText.split("；").join("\n"));
+    add("體重", k.weight != null ? k.weight + " kg" : "");
+    add("疲勞", k.fatigue != null ? k.fatigue + " / 10" : "");
+    add("睡眠", k.sleep != null ? k.sleep + " 小時" : "");
+    box.append(dl);
+    if (k.notes) box.append(el("div", k.notes.replace(/^【做週.的課】\s*/, ""), "note"));
+  } else {
+    box.append(el("p", x.state === "future" ? "這天還沒到。" : x.state === "off" ? "休息日，沒有回報。" : "這天還沒有回報。", "mut sm"));
+  }
+  if (x.plan && x.plan.length) { const ul = el("ul", null, "plan"); x.plan.forEach(p => ul.append(el("li", p.name + (p.sets ? "　" + p.sets : "")))); box.append(el("div", "當天課表", "lb"), ul); box.lastChild.previousSibling.style.marginTop = "14px"; }
+  const acts = el("div", null, "acts"), msg = el("div", null, "rmsg");
+  if (!k && x.state !== "future") {
+    const b = el("button", x.reminded ? "已提醒，學員打開網站會看到" : "提醒學員補回報這天", x.reminded ? "btn ghost" : "btn acc"); b.type = "button"; b.disabled = !!x.reminded;
+    b.onclick = async () => {
+      b.disabled = true; msg.textContent = "送出中…";
+      try {
+        const res = await api("coachRemind", { remind: { email: r.email, date: x.date } });
+        if (res.ok) { x.reminded = true; b.textContent = "已提醒，學員打開網站會看到"; b.className = "btn ghost"; msg.textContent = "學員首頁會出現「教練提醒你補回報」，補完就自動消失。"; redraw(); }
+        else { msg.textContent = "送出失敗：" + res.error; b.disabled = false; }
+      } catch (e) { msg.textContent = t().offline; b.disabled = false; }
+    };
+    acts.append(b);
+  }
+  const cl = el("button", "關閉", "btn ghost"); cl.type = "button"; cl.onclick = closeModal; acts.append(cl, msg);
+  box.append(acts); openModal(box);
 }
 
 /* ----- progress ----- */

@@ -29,6 +29,7 @@ const SCHEMA = {
   Videos: ['Posing 影片', { programId: '課表代號', section: '分類', title: '影片標題', by: '作者', url: '連結' }],
   Checkins: ['每日回報', { email: '學員帳號', date: '日期', status: '完成狀況', runStatus: '跑步狀況', liftStatus: '重訓狀況', weight: '體重 kg', fatigue: '疲勞 1-10', sleep: '睡眠小時', cycle: '生理期第幾天', runKm: '跑步 km', runPace: '配速', liftsText: '動作紀錄', lifts: '動作紀錄（系統用，勿改）', notes: '心得', savedAt: '送出時間' }],
   Profiles: ['學員資料', { email: '學員帳號', updatedAt: '填寫時間', gender: '性別', birthYear: '出生年', height: '身高 cm', bodyWeight: '體重 kg', experience: '訓練經歷', injuries: '傷病或身體狀況', pb5k: '5K 成績', pb10k: '10K 成績', pbHalf: '半馬成績', pbFull: '全馬成績', easyPace: '輕鬆跑配速', weeklyKm: '目前週跑量 km', strength: '重訓經驗', availability: '可訓練時間', goal: '目標', other: '其他想讓教練知道的' }],
+  Reminders: ['回報提醒', { email: '學員帳號', date: '日期', createdAt: '建立時間' }],
   Feedback: ['每週回饋', { email: '學員帳號', week: '該週週一', textZh: '回饋內容', textEn: '回饋內容（英）', publish: '給學員看' }]
 };
 const STATUS_ZH = { done: '完成', partial: '部分完成', rest: '休息' };
@@ -56,6 +57,7 @@ function doPost(e) {
       if (!isCoach) throw new Error('forbidden');
       if (req.action === 'coachWeek') out = coachWeek_(req.week);
       else if (req.action === 'coachFeedback') out = coachFeedback_(req.feedback || {});
+      else if (req.action === 'coachRemind') out = coachRemind_(req.remind || {});
       else throw new Error('bad_action');
       out.ok = true;
       return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
@@ -140,6 +142,7 @@ function bootstrap_(student) {
     student: { name: student.name, email: email, startDate: student.startDate || '' },
     program: strip_(program), days, exercises, videos, checkins,
     profile: getProfile_(email),
+    reminders: getReminders_(email),
     feedback: fb ? { week: fb.week, textZh: fb.textZh || fb.text || '', textEn: fb.textEn || '' } : null
   };
 }
@@ -242,5 +245,48 @@ function migrateV2() {
   });
   profileSheet_();
   return head().join(',');
+}
+
+/* ===== 回報提醒（教練在後台按「提醒補回報」） ===== */
+function reminderSheet_() {
+  let sh = sheet_('Reminders');
+  if (!sh) {
+    const m = SCHEMA.Reminders[1], keys = ['email', 'date', 'createdAt'];
+    sh = ss_().insertSheet(SCHEMA.Reminders[0]);
+    sh.getRange(1, 1, 1, keys.length).setValues([keys.map(k => m[k])]).setFontWeight('bold').setBackground('#E8D9C1').setFontColor('#3A2F22');
+    sh.setFrozenRows(1);
+    sh.getRange(2, 1, sh.getMaxRows() - 1, keys.length).setNumberFormat('@');
+  }
+  return sh;
+}
+/** 還沒補回報的提醒日期（最近 21 天內；那天已經有回報就自動消失）。 */
+function getReminders_(email) {
+  if (!sheet_('Reminders')) return [];
+  const since = Utilities.formatDate(new Date(Date.now() - 21 * 864e5), TZ, 'yyyy-MM-dd');
+  const done = {};
+  table_('Checkins').rows.forEach(r => { if (String(r.email).trim().toLowerCase() === email) done[String(r.date)] = 1; });
+  const out = [];
+  table_('Reminders').rows.forEach(r => {
+    const d = String(r.date);
+    if (String(r.email).trim().toLowerCase() === email && d >= since && !done[d] && out.indexOf(d) < 0) out.push(d);
+  });
+  return out.sort();
+}
+function coachRemind_(p) {
+  const email = String(p.email || '').trim().toLowerCase(), date = String(p.date || '');
+  if (!email || !/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('bad_remind');
+  if (!table_('Students').rows.some(s => String(s.email).trim().toLowerCase() === email)) throw new Error('no_student');
+  reminderSheet_();
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    const t = table_('Reminders');
+    if (!t.rows.some(r => String(r.email).trim().toLowerCase() === email && String(r.date) === date)) {
+      const row = t.rows.filter(r => String(r.email).trim()).reduce((m, r) => Math.max(m, r._row), 1) + 1;
+      const rec = { email, date, createdAt: Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm') };
+      const range = t.sh.getRange(row, 1, 1, t.head.length);
+      range.setNumberFormat('@'); range.setValues([t.head.map(k => String(rec[k] !== undefined ? rec[k] : ''))]);
+    }
+  } finally { lock.releaseLock(); }
+  return { reminded: date };
 }
 

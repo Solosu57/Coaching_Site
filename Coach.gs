@@ -28,7 +28,8 @@ function loadCtx_() {
         runPace: String(c.runPace || ''), liftsText: String(c.liftsText || ''), lifts: lifts
       };
     }),
-    profiles: profiles, feedback: fb
+    profiles: profiles, feedback: fb,
+    reminded: (function () { const o = {}; if (sheet_('Reminders')) table_('Reminders').rows.forEach(function (r) { o[String(r.email).trim().toLowerCase() + '|' + String(r.date)] = 1; }); return o; })()
   };
 }
 
@@ -59,7 +60,7 @@ function weekReport_(st, mon, today, ctx) {
     else if (date === today) state = 'today';
     else state = exFor(d).length ? 'missed' : 'off';
     days.push({
-      d: d, date: date, title: title(d), train: exFor(d).length > 0, state: state,
+      d: d, date: date, title: title(d), train: exFor(d).length > 0, state: state, reminded: !c && !!ctx.reminded[email + '|' + date],
       plan: exFor(d).map(function (x) { return { name: x.nameZh, sets: pickWeek_(x.setsZh, week) }; }),
       c: c ? { status: c.status, runStatus: c.runStatus, liftStatus: c.liftStatus, weight: c.weight, fatigue: c.fatigue, sleep: c.sleep, runKm: c.runKm, runPace: c.runPace, liftsText: c.liftsText, notes: c.notes, swapTo: c.planDay !== d ? c.planDay : 0, swapTitle: c.planDay !== d ? title(c.planDay) : '' } : null
     });

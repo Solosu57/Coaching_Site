@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark" data-skin="a">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>試玩：回報頁四種呈現</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{--ac:#D9C3A1;--ai:#1E1913;--font:'Source Serif 4','Noto Serif TC','Noto Serif CJK TC','Songti TC',serif}
+[data-theme=dark]{color-scheme:dark;--bg:#121212;--c1:#1E1E1E;--c2:#2B2B2B;--tx:#F3F1EE;--mu:#A39E96;--line:#2F2D2A;--in:#2A2A2A;--inb:#45413C;--acd:#A88E66;--glow:rgba(217,195,161,.28)}
+[data-theme=light]{color-scheme:light;--bg:#F3F1ED;--c1:#FFFFFF;--c2:#ECE8E1;--tx:#1C1A17;--mu:#6F675E;--line:#E4DED5;--in:#F8F5F0;--inb:#CFC6B9;--acd:#B39466;--glow:rgba(176,138,84,.25)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx)}
+body{font:500 15px/1.6 var(--font);-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+.app{max-width:480px;margin:0 auto;padding:0 16px calc(110px + env(safe-area-inset-bottom))}
+.ctl{position:sticky;top:0;z-index:20;background:var(--bg);padding:calc(8px + env(safe-area-inset-top)) 16px 8px;margin:0 -16px 4px;border-bottom:1px solid var(--line)}
+.ctl .row{display:flex;gap:6px;margin-top:6px}.ctl .row>*{flex:1}
+.pill{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--c2);border-radius:99px;padding:3px;gap:2px}
+.pill button{border:0;background:none;border-radius:99px;padding:6px 2px;font-size:12.5px;color:var(--mu)}
+.pill button.on{background:var(--tx);color:var(--bg);font-weight:600}
+.skinname{font-size:13px;margin-top:6px;color:var(--mu)}.skinname b{color:var(--tx)}
+h1{font-size:22px;margin:14px 0 0}
+.date{font-size:13px;color:var(--mu)}
+
+/* ---------- 共用結構 ---------- */
+.sec{margin-top:12px;position:relative}
+.sh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.sh .t{font-size:14px;font-weight:600}
+.sh .badge{display:none}.sh .badge i{font-style:normal}
+.opts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.opts button,.dots button,.stp button{border:0}
+.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+.ex{display:flex;justify-content:space-between;align-items:baseline;margin:2px 0 6px}.ex b{font-size:15px}.ex span{font-size:12px;color:var(--mu)}
+.setr{display:flex;align-items:center;gap:6px;padding:4px 0}
+.setr .sn{width:40px;flex:none;font-size:13px;color:var(--mu)}
+.setr .u{font-size:12px;color:var(--mu);flex:none}
+.fld{flex:1 1 52px;min-width:44px;max-width:72px;height:42px;text-align:center;font-size:16px;border:0;padding:0 4px}
+.stp{display:inline-flex;gap:4px;flex:none}
+.stp button{width:34px;height:36px;font-size:18px;line-height:1;padding:0}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.grid3 label{display:block;font-size:12px;color:var(--mu);margin-bottom:4px}
+.grid3 input{width:100%;height:46px;font-size:18px;font-weight:600;text-align:center;border:0;padding:0 4px}
+textarea{width:100%;min-height:78px;font-size:15px;line-height:1.7;border:0;resize:vertical;padding:10px 12px}
+::placeholder{color:var(--mu);opacity:.6}
+input:focus,textarea:focus{outline:none}
+.prog{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.prog span{font-size:12px;padding:4px 10px;border-radius:99px;background:var(--c2);color:var(--mu);transition:background .2s,color .2s}
+.prog span.ok{background:var(--ac);color:var(--ai);font-weight:600}
+.savebar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%);z-index:15}
+.savebar .in{max-width:448px;margin:0 auto}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:99px;padding:14px;font-size:16px;font-weight:600;background:var(--ac);color:var(--ai);min-height:54px}
+.btn.wait{background:var(--c2);color:var(--mu)}
+.btn .ck,.btn .spin{display:none}
+.btn.busy .spin{display:block;width:18px;height:18px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:sp .7s linear infinite}
+.btn.busy .t,.btn.done .t{display:none}.btn.done .ck{display:block}
+.ck path{stroke-dasharray:24;stroke-dashoffset:24}.btn.done .ck path{animation:draw .35s ease forwards}
+.msg{text-align:center;font-size:13px;color:var(--mu);min-height:18px;margin-top:6px}
+@keyframes sp{to{transform:rotate(360deg)}}@keyframes draw{to{stroke-dashoffset:0}}
+.pop{animation:pop .28s cubic-bezier(.3,.7,.4,1.6)}@keyframes pop{0%{transform:scale(.88)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+.bump{animation:bump .25s ease}@keyframes bump{40%{transform:scale(1.12)}}
+button{transition:transform .12s cubic-bezier(.3,.7,.4,1.4),background-color .15s,color .15s,box-shadow .12s,border-color .15s}
+.fld,.grid3 input,textarea{transition:border-color .15s,box-shadow .15s,background-color .15s}
+
+/* ========== A 實體按鈕：按鍵有厚度，按下去會沉 ========== */
+[data-skin=a] .sec{background:var(--c1);border-radius:22px;padding:14px 16px}
+[data-skin=a] .opts button,[data-skin=a] .dots button,[data-skin=a] .stp button{background:var(--c2);color:var(--tx);border-radius:14px;box-shadow:0 4px 0 var(--inb);transform:translateY(0)}
+[data-skin=a] .opts button{padding:11px 2px;font-size:14px}
+[data-skin=a] .dots button{padding:9px 0;font-size:13px;border-radius:10px;box-shadow:0 3px 0 var(--inb)}
+[data-skin=a] .opts button:active,[data-skin=a] .dots button:active,[data-skin=a] .stp button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--inb)}
+[data-skin=a] .opts button.on,[data-skin=a] .dots button.on{background:var(--ac);color:var(--ai);font-weight:600;box-shadow:0 2px 0 var(--acd);transform:translateY(2px)}
+[data-skin=a] .fld,[data-skin=a] .grid3 input,[data-skin=a] textarea{background:var(--bg);border-radius:12px;box-shadow:inset 0 2px 4px rgba(0,0,0,.25);border:1.5px solid transparent}
+[data-skin=a] .fld:focus,[data-skin=a] .grid3 input:focus,[data-skin=a] textarea:focus{border-color:var(--ac)}
+[data-skin=a] .btn{box-shadow:0 5px 0 var(--acd)}
+[data-skin=a] .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--acd)}
+[data-skin=a] .btn.wait{box-shadow:0 5px 0 var(--inb)}
+
+/* ========== B 步驟清單：照順序填，填完打勾，下一步亮起來 ========== */
+[data-skin=b] .form{position:relative;padding-left:34px}
+[data-skin=b] .form::before{content:"";position:absolute;left:13px;top:18px;bottom:18px;width:2px;background:var(--line)}
+[data-skin=b] .sec{background:var(--c1);border-radius:18px;padding:13px 14px;border:1.5px solid transparent}
+[data-skin=b] .sec.cur{border-color:var(--ac);box-shadow:0 0 0 4px var(--glow)}
+[data-skin=b] .sh .badge{display:flex;position:absolute;left:-34px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--c2);color:var(--mu);font-size:13px;font-weight:600;align-items:center;justify-content:center;border:2px solid var(--bg);transition:background .2s}
+[data-skin=b] .sec.cur .badge{background:var(--tx);color:var(--bg)}
+[data-skin=b] .sec.ok .badge{background:var(--ac);color:var(--ai)}
+[data-skin=b] .sec.ok .badge i{display:none}[data-skin=b] .sec.ok .badge::after{content:"✓"}
+[data-skin=b] .opts button,[data-skin=b] .dots button,[data-skin=b] .stp button{background:transparent;border:1.5px solid var(--inb);color:var(--tx);border-radius:12px}
+[data-skin=b] .opts button{padding:9px 2px;font-size:14px}[data-skin=b] .dots button{padding:8px 0;font-size:13px;border-radius:9px}
+[data-skin=b] button:active{transform:scale(.94)}
+[data-skin=b] .opts button.on,[data-skin=b] .dots button.on{background:var(--ac);border-color:var(--ac);color:var(--ai);font-weight:600}
+[data-skin=b] .fld,[data-skin=b] .grid3 input,[data-skin=b] textarea{background:var(--in);border:1.5px solid var(--inb);border-radius:11px}
+[data-skin=b] .fld:focus,[data-skin=b] .grid3 input:focus,[data-skin=b] textarea:focus{border-color:var(--ac);box-shadow:0 0 0 4px var(--glow)}
+[data-skin=b] .btn:active{transform:scale(.97)}
+
+/* ========== C 運動 App 大色塊：大字、大格子，疲勞用顏色分級 ========== */
+[data-skin=c] h1{font-size:28px}
+[data-skin=c] .sec{background:var(--c1);border-radius:24px;padding:16px}
+[data-skin=c] .sh .t{font-size:17px}
+[data-skin=c] .opts{grid-auto-flow:row;grid-template-columns:1fr 1fr}
+[data-skin=c] .opts button{background:var(--c2);color:var(--tx);border-radius:16px;padding:16px 4px;font-size:16px;font-weight:600;text-align:left;padding-left:16px}
+[data-skin=c] .opts button.on{background:var(--ac);color:var(--ai)}
+[data-skin=c] .opts button.on::after{content:"✓";float:right;margin-right:14px}
+[data-skin=c] button:active{transform:scale(.93)}
+[data-skin=c] .dots{grid-template-columns:repeat(5,1fr);gap:6px}
+[data-skin=c] .dots button{height:46px;border-radius:12px;font-size:17px;font-weight:600;color:#1b1b1b;opacity:.45}
+[data-skin=c] .dots button.on{opacity:1;transform:scale(1.06);box-shadow:0 0 0 3px var(--tx)}
+[data-skin=c] .dots button:nth-child(1){background:#7FC98F}[data-skin=c] .dots button:nth-child(2){background:#93CF8A}[data-skin=c] .dots button:nth-child(3){background:#AFD484}[data-skin=c] .dots button:nth-child(4){background:#CBD67E}[data-skin=c] .dots button:nth-child(5){background:#E2D27A}
+[data-skin=c] .dots button:nth-child(6){background:#EEC373}[data-skin=c] .dots button:nth-child(7){background:#F0AD6C}[data-skin=c] .dots button:nth-child(8){background:#EE9566}[data-skin=c] .dots button:nth-child(9){background:#E97D62}[data-skin=c] .dots button:nth-child(10){background:#E0665F}
+[data-skin=c] .stp button{background:var(--c2);border-radius:12px;width:40px;height:42px;font-size:20px;font-weight:600}
+[data-skin=c] .fld{height:46px;font-size:19px;font-weight:600;background:var(--c2);border-radius:12px;border:2px solid transparent}
+[data-skin=c] .grid3 input{height:56px;font-size:24px;background:var(--c2);border-radius:14px;border:2px solid transparent}
+[data-skin=c] textarea{background:var(--c2);border-radius:14px;border:2px solid transparent}
+[data-skin=c] .fld:focus,[data-skin=c] .grid3 input:focus,[data-skin=c] textarea:focus{border-color:var(--ac)}
+[data-skin=c] .btn{border-radius:18px;font-size:17px}
+[data-skin=c] .btn:active{transform:scale(.97)}
+
+/* ========== D 極簡列表（iPhone 設定風）：一行一項，左標題右數值 ========== */
+[data-skin=d] .sec{background:var(--c1);border-radius:14px;padding:4px 14px;margin-top:34px}
+[data-skin=d] .sh{position:absolute;top:-25px;left:14px;margin:0}
+[data-skin=d] .sh .t{font-size:12px;font-weight:500;color:var(--mu);letter-spacing:.04em}
+[data-skin=d] .opts{grid-auto-flow:row;grid-template-columns:1fr;gap:0}
+[data-skin=d] .opts button{background:none;text-align:left;padding:12px 0;font-size:15px;color:var(--tx);border-bottom:1px solid var(--line);border-radius:0;display:flex;justify-content:space-between}
+[data-skin=d] .opts button:last-child{border-bottom:0}
+[data-skin=d] .opts button::after{content:"";width:20px;height:20px;border-radius:50%;border:1.5px solid var(--inb)}
+[data-skin=d] .opts button.on::after{border-color:var(--ac);background:var(--ac) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231E1913' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E") center/14px no-repeat}
+[data-skin=d] .opts button:active{background:var(--c2);transform:none}
+[data-skin=d] .dots{padding:12px 0;gap:3px}
+[data-skin=d] .dots button{background:var(--c2);border-radius:8px;padding:7px 0;font-size:13px;color:var(--mu)}
+[data-skin=d] .dots button.on{background:var(--ac);color:var(--ai);font-weight:600}
+[data-skin=d] .dots button:active{transform:scale(.9)}
+[data-skin=d] .ex{padding-top:10px}
+[data-skin=d] .setr{border-bottom:1px solid var(--line);padding:6px 0}
+[data-skin=d] .setr:last-child{border-bottom:0}
+[data-skin=d] .fld{background:none;text-align:right;color:var(--tx);border-bottom:1.5px solid var(--inb);border-radius:0;height:36px}
+[data-skin=d] .fld:focus{border-bottom-color:var(--ac)}
+[data-skin=d] .stp button{background:var(--c2);border-radius:50%;width:32px;height:32px}
+[data-skin=d] .stp button:active{transform:scale(.88)}
+[data-skin=d] .grid3{grid-template-columns:1fr;gap:0}
+[data-skin=d] .grid3>div{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0}
+[data-skin=d] .grid3>div:last-child{border-bottom:0}
+[data-skin=d] .grid3 label{font-size:15px;color:var(--tx);margin:0}
+[data-skin=d] .grid3 input{background:none;text-align:right;width:50%;height:40px;font-size:16px;font-weight:500}
+[data-skin=d] textarea{background:none;padding:12px 0}
+[data-skin=d] .btn{border-radius:14px}
+[data-skin=d] .btn:active{opacity:.8;transform:scale(.98)}
+@media (max-width:350px){.stp button{width:30px}.setr .sn{width:34px;font-size:12px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="ctl">
+    <div class="pill" id="skin"><button data-v="a" class="on">A 實體按鈕</button><button data-v="b">B 步驟</button><button data-v="c">C 大色塊</button><button data-v="d">D 列表</button></div>
+    <div class="row">
+      <div class="pill" id="theme"><button data-v="light">淺色</button><button data-v="dark" class="on">深色</button></div>
+      <div class="pill" id="snd"><button data-v="off" class="on">音效 關</button><button data-v="on">音效 開</button></div>
+    </div>
+  </div>
+  <h1>今日回報</h1>
+  <div class="date">12 月 24 日 週四</div>
+  <div class="prog" id="prog"><span data-k="st">狀況</span><span data-k="lift">重量 0/4</span><span data-k="run">跑步</span><span data-k="fat">疲勞</span><span data-k="note">心得</span></div>
+
+  <div class="form">
+    <div class="sec" data-k="st"><div class="sh"><span class="badge"><i>1</i></span><span class="t">今天的訓練</span></div>
+      <div class="opts" id="status"><button>完成</button><button>部分完成</button><button>還沒練</button><button>休息</button></div></div>
+
+    <div class="sec" data-k="lift"><div class="sh"><span class="badge"><i>2</i></span><span class="t">重量和次數</span></div>
+      <div class="ex"><b>六角槓硬舉</b><span>目標 2×5–6</span></div>
+      <div class="setr"><span class="sn">第 1 組</span><input class="fld kg" inputmode="decimal" placeholder="80" data-step="2.5"><span class="u">kg</span><span class="stp"><button type="button" aria-label="減少">－</button><button type="button" aria-label="增加">＋</button></span><input class="fld reps" inputmode="numeric" placeholder="6"><span class="u">下</span></div>
+      <div class="setr"><span class="sn">第 2 組</span><input class="fld kg" inputmode="decimal" placeholder="80" data-step="2.5"><span class="u">kg</span><span class="stp"><button type="button" aria-label="減少">－</button><button type="button" aria-label="增加">＋</button></span><input class="fld reps" inputmode="numeric" placeholder="6"><span class="u">下</span></div>
+    </div>
+
+    <div class="sec" data-k="run"><div class="sh"><span class="badge"><i>3</i></span><span class="t">跑步</span></div>
+      <div class="grid3">
+        <div><label for="km">距離 km</label><input id="km" inputmode="decimal" placeholder="10"></div>
+        <div><label for="tm">時間</label><input id="tm" inputmode="numeric" placeholder="50:00"></div>
+        <div><label for="pc">配速</label><input id="pc" inputmode="numeric" placeholder="5:00"></div>
+      </div></div>
+
+    <div class="sec" data-k="fat"><div class="sh"><span class="badge"><i>4</i></span><span class="t">疲勞（1 很有精神，10 很累）</span></div>
+      <div class="dots" id="fat"></div></div>
+
+    <div class="sec" data-k="note"><div class="sh"><span class="badge"><i>5</i></span><span class="t">心得</span></div>
+      <textarea id="note" placeholder="哪個動作做得順、哪裡會痛、精神怎麼樣…"></textarea></div>
+  </div>
+</div>
+<div class="savebar"><div class="in">
+  <button class="btn" id="save" type="button"><span class="t">送出今天的紀錄</span><span class="spin"></span>
+    <svg class="ck" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+  <div class="msg" id="msg"></div>
+</div></div>
+<script>
+const $ = id => document.getElementById(id), root = document.documentElement;
+/* iPhone 的瀏覽器要有 touchstart 監聽，按下去的 :active 樣式才會立刻出現 */
+document.addEventListener("touchstart", () => {}, { passive: true });
+
+/* 音效：很短的「嗒」，用 Web Audio 現場合成，不用載檔案 */
+let snd = false, ac = null;
+function tick(kind) {
+  if (!snd) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === "suspended") ac.resume();
+    const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+    const f = kind === "success" ? [660, 990] : kind === "light" ? [1400, 1400] : [900, 700];
+    o.type = "sine"; o.frequency.setValueAtTime(f[0], t); o.frequency.exponentialRampToValueAtTime(f[1], t + (kind === "success" ? .16 : .04));
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(kind === "light" ? .06 : .12, t + .005); g.gain.exponentialRampToValueAtTime(.0001, t + (kind === "success" ? .22 : .06));
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .25);
+  } catch (e) {}
+  if (navigator.vibrate) navigator.vibrate(kind === "success" ? [35, 70, 50] : kind === "light" ? 20 : 30);
+}
+function pill(id, fn) { $(id).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $(id).querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); fn(b.dataset.v); }); }
+pill("skin", v => { root.dataset.skin = v; update(); });
+pill("theme", v => root.dataset.theme = v);
+pill("snd", v => { snd = v === "on"; if (snd) tick("tap"); });
+
+for (let i = 1; i <= 10; i++) { const b = document.createElement("button"); b.type = "button"; b.textContent = i; $("fat").append(b); }
+["status", "fat"].forEach(id => $(id).addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  $(id).querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); tick("tap"); update();
+}));
+document.querySelectorAll(".stp").forEach(s => {
+  const [minus, plus] = s.querySelectorAll("button"), inp = s.parentElement.querySelector(".kg");
+  const go = d => { const st = Number(inp.dataset.step) || 1, cur = inp.value === "" ? Number(inp.placeholder) || 0 : Number(inp.value);
+    inp.value = Math.max(0, +(cur + d * st).toFixed(1)); inp.classList.remove("bump"); void inp.offsetWidth; inp.classList.add("bump"); tick("light"); update(); };
+  minus.onclick = () => go(-1); plus.onclick = () => go(1);
+});
+document.querySelectorAll("input,textarea").forEach(x => x.addEventListener("input", update));
+function done() {
+  const n = [...document.querySelectorAll(".setr .fld")].filter(x => x.value).length;
+  return { st: !!$("status").querySelector(".on"), lift: n === 4, liftN: n, run: !!($("km").value && $("tm").value), fat: !!$("fat").querySelector(".on"), note: !!$("note").value.trim() };
+}
+function update() {
+  const m = done(); let cur = false;
+  document.querySelectorAll(".sec").forEach(s => { const ok = m[s.dataset.k]; s.classList.toggle("ok", ok); s.classList.toggle("cur", !ok && !cur); if (!ok && !cur) cur = true; });
+  $("prog").querySelectorAll("span").forEach(s => s.classList.toggle("ok", m[s.dataset.k]));
+  $("prog").querySelector("[data-k=lift]").textContent = `重量 ${m.liftN}/4`;
+  $("save").classList.toggle("wait", !m.st);
+}
+$("save").onclick = () => {
+  const b = $("save"); if (b.classList.contains("busy") || b.classList.contains("done")) return;
+  if (!$("status").querySelector(".on")) { $("msg").textContent = "先選今天的訓練狀況"; tick("tap"); return; }
+  $("msg").textContent = ""; b.classList.add("busy"); tick("tap");
+  setTimeout(() => { b.classList.remove("busy"); b.classList.add("done"); tick("success"); setTimeout(() => b.classList.remove("done"), 1800); }, 900);
+};
+update();
+</script>
+</body>
+</html>

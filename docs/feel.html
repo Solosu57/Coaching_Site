@@ -121,6 +121,8 @@ textarea{width:100%;min-height:80px;border:0;background:none;resize:vertical;fon
       <div class="pill" id="hap"><button data-v="on" class="on">震動</button><button data-v="off">關</button></div>
     </div>
     <div class="hint" id="hapHint"></div>
+    <button type="button" id="hapTest" style="margin-top:6px;border:0;border-radius:99px;padding:7px 12px;font-size:12.5px;background:var(--c2);color:var(--tx)">測一下震動（會震 0.3 秒）</button>
+    <div class="hint" id="hapRes"></div>
   </div>
 
   <div class="card">
@@ -180,11 +182,21 @@ if (isIOS) {
 }
 function haptic(kind) {
   if (!after() || !hapOn) return;
-  if (navigator.vibrate) { navigator.vibrate(kind === "success" ? [12, 60, 18] : kind === "light" ? 6 : 10); return; }
+  if (navigator.vibrate) { navigator.vibrate(kind === "success" ? [35, 70, 50] : kind === "light" ? 20 : 30); return; }
   if (sw) { sw.click(); if (kind === "success") setTimeout(() => sw.click(), 120); }
 }
 $("hapHint").textContent = navigator.vibrate ? "這支手機支援網頁震動（Android）。" : isIOS ? "iPhone：需要 iOS 18 以上的 Safari 才會震；不會震的話跟我說，代表這招在你的手機無效。" : "這個瀏覽器不支援震動，用手機打開比較準。";
 
+$("hapTest").onclick = () => {
+  const ua = navigator.userAgent, os = /Android/.test(ua) ? "Android" : isIOS ? "iPhone/iPad" : "電腦";
+  const br = /CriOS/.test(ua) ? "Chrome（iPhone 版）" : /EdgiOS|EdgA/.test(ua) ? "Edge" : /SamsungBrowser/.test(ua) ? "三星瀏覽器" : /Line\//.test(ua) ? "LINE 內建瀏覽器" : /Chrome/.test(ua) ? "Chrome" : /Safari/.test(ua) ? "Safari" : "其他";
+  const iosv = (ua.match(/OS (\d+)_/) || [])[1];
+  let how, ok;
+  if (navigator.vibrate) { how = "網頁震動 API"; ok = navigator.vibrate(300); }
+  else if (sw) { how = "iOS 開關借震動"; sw.click(); ok = "看手機有沒有震"; }
+  else { how = "無"; ok = false; }
+  $("hapRes").textContent = `${os} · ${br}${iosv ? " · iOS " + iosv : ""} · 方法：${how} · 結果：${ok === true ? "已送出震動指令" : ok === false ? "被擋或不支援" : ok}`;
+};
 function pill(id, fn) {
   $(id).addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;

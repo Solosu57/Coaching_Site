@@ -25,7 +25,7 @@ function loadCtx_() {
         runStatus: part(c.runStatus), liftStatus: part(c.liftStatus),
         planDay: m ? WDZ_.indexOf(m[1]) + 1 : dow_(c.date), notes: m ? notes.replace(SWAP_RE_, '') : notes,
         weight: n(c.weight), fatigue: n(c.fatigue), sleep: n(c.sleep), runKm: n(c.runKm) || 0,
-        runPace: String(c.runPace || ''), liftsText: String(c.liftsText || ''), lifts: lifts
+        runPace: String(c.runPace || ''), runTime: String(c.runTime || ''), liftsText: String(c.liftsText || ''), lifts: lifts
       };
     }),
     profiles: profiles, feedback: fb,
@@ -63,7 +63,7 @@ function weekReport_(st, mon, today, ctx) {
     days.push({
       d: d, date: date, title: title(d), train: exFor(d).length > 0, state: state, reminded: (!c || c.status === 'todo') && !!ctx.reminded[email + '|' + date],
       plan: exFor(d).map(function (x) { return { name: x.nameZh, sets: pickWeek_(x.setsZh, week) }; }),
-      c: c ? { status: c.status, runStatus: c.runStatus, liftStatus: c.liftStatus, weight: c.weight, fatigue: c.fatigue, sleep: c.sleep, runKm: c.runKm, runPace: c.runPace, liftsText: c.liftsText, notes: c.notes, swapTo: c.planDay !== d ? c.planDay : 0, swapTitle: c.planDay !== d ? title(c.planDay) : '' } : null
+      c: c ? { status: c.status, runStatus: c.runStatus, liftStatus: c.liftStatus, weight: c.weight, fatigue: c.fatigue, sleep: c.sleep, runKm: c.runKm, runPace: c.runPace, runTime: c.runTime, liftsText: c.liftsText, notes: c.notes, swapTo: c.planDay !== d ? c.planDay : 0, swapTitle: c.planDay !== d ? title(c.planDay) : '' } : null
     });
   }
   const end = sun < today ? sun : today;
@@ -267,7 +267,7 @@ function claudeSummary_(r, st, mon) {
     const c = x.c, st2 = c ? (c.runStatus || c.liftStatus ? '跑步' + (PART_ZH[c.runStatus] || '—') + '・重訓' + (PART_ZH[c.liftStatus] || '—') : STATUS_ZH[c.status] || '已回報') : ({ missed: '未回報', future: '—', today: '今天', off: '休息日' })[x.state];
     L.push('週' + WDZ_[x.d - 1] + ' ' + md_(x.date) + '｜' + x.title + (x.plan.length ? '（' + x.plan.map(function (p) { return p.name + ' ' + p.sets; }).join('、') + '）' : '') + '｜' + st2 +
       (c && c.swapTo ? '｜做週' + WDZ_[c.swapTo - 1] + '的課' : '') + (c && c.weight != null ? '｜體重 ' + c.weight : '') + (c && c.fatigue != null ? '｜疲勞 ' + c.fatigue : '') +
-      (c && c.sleep != null ? '｜睡眠 ' + c.sleep : '') + (c && c.runKm ? '｜跑步 ' + c.runKm + ' km' + (c.runPace ? ' @' + c.runPace : '') : '') + (c && c.liftsText ? '｜動作 ' + c.liftsText : '') + (c && c.notes ? '｜心得：' + c.notes : ''));
+      (c && c.sleep != null ? '｜睡眠 ' + c.sleep : '') + (c && c.runKm ? '｜跑步 ' + c.runKm + ' km' + (c.runTime ? '、' + c.runTime : '') + (c.runPace ? ' @' + c.runPace : '') : '') + (c && c.liftsText ? '｜動作 ' + c.liftsText : '') + (c && c.notes ? '｜心得：' + c.notes : ''));
   });
   return L.join('\n');
 }

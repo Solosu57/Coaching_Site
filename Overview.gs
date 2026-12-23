@@ -58,7 +58,7 @@ function refreshOverview_() {
       planDay: m ? WDZ_.indexOf(m[1]) + 1 : dow_(c.date), notes: m ? notes.replace(SWAP_RE_, '') : notes,
       weight: c.weight === '' ? null : Number(c.weight), fatigue: c.fatigue === '' ? null : Number(c.fatigue),
       sleep: c.sleep === '' ? null : Number(c.sleep), runKm: c.runKm === '' ? 0 : Number(c.runKm) || 0,
-      runPace: String(c.runPace || ''), liftsText: String(c.liftsText || ''),
+      runPace: String(c.runPace || ''), runTime: String(c.runTime || ''), liftsText: String(c.liftsText || ''),
       runStatus: String(c.runStatus || ''), liftStatus: String(c.liftStatus || '')
     };
   });
@@ -107,7 +107,7 @@ function refreshOverview_() {
       const st2 = c ? ((c.runStatus || c.liftStatus) ? '跑步' + (c.runStatus || '—') + '・重訓' + (c.liftStatus || '—') : (STATUS_ZH[c.status] || '已回報')) : (ds >= today ? '' : (exFor(d).length ? '未回報' : '—'));
       rows.push(['週' + WDZ_[d - 1], md_(ds), title(d, week), did, st2,
         c && c.weight != null ? c.weight : '', c && c.fatigue != null ? c.fatigue : '', c && c.sleep != null ? c.sleep : '',
-        c && c.runKm ? c.runKm + ' km' + (c.runPace ? ' @' + c.runPace : '') : '', c ? c.liftsText : '', c ? c.notes : '']);
+        c && c.runKm ? c.runKm + ' km' + (c.runTime ? '、' + c.runTime : '') + (c.runPace ? ' @' + c.runPace : '') : '', c ? c.liftsText : '', c ? c.notes : '']);
     }
     grids.push({ name: st.name || email, rows: rows });
 

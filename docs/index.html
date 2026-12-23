@@ -351,9 +351,11 @@ svg.chart{display:block;width:100%;height:150px;margin-top:10px}
       <div class="card" id="liftCard"><div data-tip="lifts" class="intip"></div><div class="lb" data-t="lifts"></div><div id="lifts"></div></div>
       <div class="card" id="runCard"><div class="lb" data-t="run"></div>
         <div class="grid2" style="gap:12px">
-          <div><input class="fin" id="runKm" type="number" inputmode="decimal" step="0.1" min="0" placeholder="10"><span class="unit">km</span></div>
-          <div><input class="fin" id="runPace" type="text" inputmode="numeric" placeholder="—"><span class="unit">/km</span></div>
+          <div><div class="plb" style="margin:0 0 4px" data-t="runDist"></div><input class="fin" id="runKm" type="number" inputmode="decimal" step="0.1" min="0" placeholder="10"><span class="unit">km</span></div>
+          <div><div class="plb" style="margin:0 0 4px" data-t="runTime"></div><input class="fin" id="runTime" type="text" inputmode="numeric" placeholder="50:00" aria-describedby="runTimeHint"></div>
         </div>
+        <div style="margin-top:12px"><div class="plb" style="margin:0 0 4px" data-t="runPaceLb"></div><input class="fin" id="runPace" type="text" inputmode="numeric" placeholder="—"><span class="unit">/km</span></div>
+        <div class="mut sm" id="runTimeHint" style="margin-top:8px" data-t="runTimeHint"></div>
       </div>
       <div class="card"><div class="lb" data-t="fatigue"></div><div class="dots" id="fatigue"></div></div>
       <div class="grid2">
@@ -486,7 +488,7 @@ const T = {
     profSave: "送出資料", pick: "請選擇", later: "之後再填", profSaved: "已儲存，謝謝！", myProfile: "我的資料", edit: "修改", profEmpty: "還沒填。", profBanner: "還沒填學員資料，點這裡填一下（約 2 分鐘）", swapped: w => `對調：今天做週${w}的課，教練會在試算表看到`, swapHome: w => `對調 · 週${w}的課`, swapTag: w => `做週${w}的課`,
     checkin: "今日回報", weight: "早上空腹體重", avgHint: v => `7 天平均 ${v} kg`, session: "今天的訓練",
     st: { done: "完成", partial: "部分完成", todo: "還沒練", rest: "休息" }, pickSt: "先選今天的訓練狀況（完成、部分完成、還沒練或休息）", pickParts: "先選跑步和重訓各做到哪裡",
-    lifts: "主要動作 · 每一組的重量和次數", run: "跑步 · 距離與配速", fatigue: "疲勞程度（1 很有精神，10 很累）",
+    lifts: "主要動作 · 每一組的重量和次數", run: "跑步", runDist: "距離", runTime: "時間", runPaceLb: "配速（填了距離和時間會自動算）", runTimeHint: "時間可以打 50（分鐘）、50:30 或 1:05:00。", fatigue: "疲勞程度（1 很有精神，10 很累）",
     sleep: "睡眠", hrs: "小時", cycle: "生理期第幾天（選填）", dayU: "天", notes: "今天的心得", notesPh: "痠痛、精神、哪個動作做對了…",
     save: "送出今天的紀錄", update: "更新這天的紀錄", saving: "儲存中…", saved: "已送出，辛苦了！", saveFail: "儲存失敗，請再試一次。",
     trend: "體重趨勢", trendKey: "淡線：每天　粗線：7 天平均", ranges: ["2 週", "1 個月", "全部"], needMore: "多記錄幾天就會出現趨勢",
@@ -523,7 +525,7 @@ const T = {
     profSave: "Save", pick: "Choose", later: "Later", profSaved: "Saved. Thanks!", myProfile: "About me", edit: "Edit", profEmpty: "Not filled in yet.", profBanner: "Tell your coach about you (about 2 minutes)", swapped: w => `Swapped: doing ${w}'s session today. Your coach will see this.`, swapHome: w => `Swapped · ${w}'s session`, swapTag: w => `${w}'s session`,
     checkin: "Check-in", weight: "Morning weight, fasted", avgHint: v => `7-day average ${v} kg`, session: "Today's session",
     st: { done: "Done", partial: "Partial", todo: "Not yet", rest: "Rest" }, pickSt: "Pick how today's session went first", pickParts: "Pick how the run and the strength part went",
-    lifts: "Key lifts · weight and reps for each set", run: "Run · distance and pace", fatigue: "Fatigue (1 = fresh, 10 = exhausted)",
+    lifts: "Key lifts · weight and reps for each set", run: "Run", runDist: "Distance", runTime: "Time", runPaceLb: "Pace (auto-filled from distance and time)", runTimeHint: "Type time as 50 (minutes), 50:30 or 1:05:00.", fatigue: "Fatigue (1 = fresh, 10 = exhausted)",
     sleep: "Sleep", hrs: "hrs", cycle: "Cycle day (optional)", dayU: "", notes: "Notes", notesPh: "Soreness, energy, what clicked…",
     save: "Save today's check-in", update: "Update this check-in", saving: "Saving…", saved: "Saved. Nice work!", saveFail: "Couldn't save. Please try again.",
     trend: "Weight trend", trendKey: "Thin line: daily   Thick line: 7-day average", ranges: ["2 wk", "1 mo", "All"], needMore: "Log a few days to see your trend",
@@ -848,7 +850,7 @@ function fillForm() {
   const a = avg7(data.checkins, ds); $("lAvg").textContent = a == null ? "" : t().avgHint(fmt(a));
   const ex = exFor(d);
   if (fresh) {
-    $("weight").value = e?.weight ?? ""; $("runKm").value = e?.runKm ?? ""; $("runPace").value = e?.runPace ?? "";
+    $("weight").value = e?.weight ?? ""; $("runKm").value = e?.runKm ?? ""; $("runPace").value = e?.runPace ?? ""; $("runTime").value = e?.runTime ?? ""; paceAuto = !e?.runPace;
     $("sleep").value = e?.sleep ?? ""; $("cycle").value = e?.cycle ?? ""; $("notes").value = e?.notes ?? "";
     status = e?.status || (ex.length ? "" : "rest"); fatigue = e?.fatigue ?? null;
     runSt = e?.runStatus || ""; liftSt = e?.liftStatus || "";
@@ -892,7 +894,7 @@ function fillForm() {
     del.onclick = () => { if (rows.children.length > 1) rows.lastChild.remove(); };
     bt.append(add, del); box.append(bt); lifts.append(box);
   });
-  $("runCard").hidden = !(ex.some(isRun) || e?.runKm);
+  $("runCard").hidden = !(ex.some(isRun) || e?.runKm || e?.runTime);
   $("saveBtn").textContent = e ? t().update : t().save;
   if (fresh) $("toast").textContent = "";
 }
@@ -908,6 +910,10 @@ const bump = dlt => { const w = num($("weight").value) ?? (data.checkins.find(c 
 $("wUp").onclick = () => bump(0.1); $("wDn").onclick = () => bump(-0.1);
 const combine = (a, b) => a === "done" && b === "done" ? "done" : (a === "none" && b === "none" ? "todo" : "partial");
 let preOk = false;
+$("runKm").addEventListener("input", autoPace);
+$("runTime").addEventListener("input", autoPace);
+$("runTime").addEventListener("blur", () => { const v = $("runTime").value; if (v.trim()) $("runTime").value = normTime(v); autoPace(); });
+$("runPace").addEventListener("input", () => { paceAuto = !$("runPace").value.trim(); });
 $("form").addEventListener("submit", async ev => {
   ev.preventDefault();
   const date = $("date").value;
@@ -932,7 +938,7 @@ $("form").addEventListener("submit", async ev => {
   }));
   const pd = planDay || dayOf(date), swap = pd !== dayOf(date) ? `【做週${WDZ[pd - 1]}的課】` : "";
   const st = bothParts ? combine(runSt, liftSt) : status;
-  const checkin = { date, status: st, runStatus: bothParts ? runSt : "", liftStatus: bothParts ? liftSt : "", weight: num($("weight").value), fatigue, sleep: num($("sleep").value), cycle: num($("cycle").value), runKm: num($("runKm").value), runPace: $("runPace").value.trim(), lifts, notes: swap + $("notes").value.trim() };
+  const checkin = { date, status: st, runStatus: bothParts ? runSt : "", liftStatus: bothParts ? liftSt : "", weight: num($("weight").value), fatigue, sleep: num($("sleep").value), cycle: num($("cycle").value), runKm: num($("runKm").value), runPace: $("runPace").value.trim(), runTime: normTime($("runTime").value), lifts, notes: swap + $("notes").value.trim() };
   $("saveBtn").disabled = true; $("toast").textContent = t().saving;
   try {
     const r = await api("save", { checkin });
@@ -1028,6 +1034,25 @@ $("pform").addEventListener("submit", async ev => {
 });
 
 const daysDone = (n, of) => lang === "zh" ? `${of} 天完成 ${n} 天` : `${n} of ${of} days`;
+/* 跑步時間：50 → 50:00、50:30、1:05:00；配速自動算 */
+let paceAuto = true;
+function timeSec(v) {
+  v = String(v || "").trim().replace(/[：.]/g, ":"); if (!v) return null;
+  if (/^\d+$/.test(v)) return +v * 60;
+  const p = v.split(":").map(Number); if (p.some(isNaN)) return null;
+  if (p.length === 2) return p[0] * 60 + p[1];
+  if (p.length === 3) return p[0] * 3600 + p[1] * 60 + p[2];
+  return null;
+}
+const two = n => String(n).padStart(2, "0");
+function fmtSec(s) { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? `${h}:${two(m)}:${two(x)}` : `${m}:${two(x)}`; }
+function normTime(v) { const s = timeSec(v); return s && s > 0 && s < 86400 ? fmtSec(s) : String(v || "").trim().slice(0, 12); }
+function autoPace() {
+  const km = num($("runKm").value), s = timeSec($("runTime").value);
+  if (!paceAuto || !km || !s || km <= 0) return;
+  const p = s / km; if (p < 120 || p > 1200) return;
+  $("runPace").value = fmtSec(p);
+}
 /* ----- 教練後台 ----- */
 let coachData = null, coachWeek = null, coachFilter = "all";
 const CST = { done: "完成", partial: "部分", rest: "休息", missed: "沒回報", future: "", today: "今天", todo: "還沒練", off: "休" };
@@ -1095,7 +1120,7 @@ function coachCard(r) {
     if (k) {
       parts.push(k.runStatus || k.liftStatus ? `跑步${t().stp[k.runStatus] || "—"}・重訓${t().stp[k.liftStatus] || "—"}` : (t().st[k.status] || ""));
       if (k.swapTo) parts.push(`做週${WDZ[k.swapTo - 1]}的課`);
-      if (k.runKm) parts.push(`${k.runKm} km${k.runPace ? " @" + k.runPace : ""}`);
+      if (k.runKm || k.runTime) parts.push([k.runKm ? `${k.runKm} km` : "", k.runTime || ""].filter(Boolean).join(" ") + (k.runPace ? " @" + k.runPace : ""));
       if (k.liftsText) parts.push(k.liftsText);
       if (k.fatigue != null) parts.push(`疲勞 ${k.fatigue}`);
       if (k.sleep != null) parts.push(`睡 ${k.sleep}h`);
@@ -1142,7 +1167,7 @@ function openDay(r, x, redraw) {
     const dl = el("dl"), add = (a, b) => { if (b == null || b === "") return; dl.append(el("dt", a)); const v = el("dd"); typeof b === "string" ? v.textContent = b : v.append(b); dl.append(v); };
     add("狀況", k.runStatus || k.liftStatus ? `跑步：${t().stp[k.runStatus] || "—"}　重訓：${t().stp[k.liftStatus] || "—"}` : (t().st[k.status] || ""));
     if (k.swapTo) add("換課", `這天做的是週${WDZ[k.swapTo - 1]}的課（${k.swapTitle || ""}）`);
-    if (k.runKm) add("跑步", `${k.runKm} km` + (k.runPace ? `，配速 ${k.runPace}` : ""));
+    if (k.runKm || k.runTime) add("跑步", [k.runKm ? `${k.runKm} km` : "", k.runTime ? `時間 ${k.runTime}` : "", k.runPace ? `配速 ${k.runPace}` : ""].filter(Boolean).join("，"));
     if (k.liftsText) add("重訓", k.liftsText.split("；").join("\n"));
     add("體重", k.weight != null ? k.weight + " kg" : "");
     add("疲勞", k.fatigue != null ? k.fatigue + " / 10" : "");
@@ -1201,7 +1226,7 @@ function renderProgress() {
   data.checkins.slice(0, 7).forEach(c => {
     const r = el("div", null, "rec");
     r.append(el("span", c.date.slice(5).replace("-", "/"), "up"));
-    r.append(el("span", [c.runStatus || c.liftStatus ? `${t().runPart}${t().stp[c.runStatus] || "—"}・${t().liftPart}${t().stp[c.liftStatus] || "—"}` : (t().st[c.status] || ""), c.planDay !== dayOf(c.date) ? t().swapTag(wdName(c.planDay)) : "", c.runKm ? c.runKm + " km" : "", c.notes || ""].filter(Boolean).join(" · ")));
+    r.append(el("span", [c.runStatus || c.liftStatus ? `${t().runPart}${t().stp[c.runStatus] || "—"}・${t().liftPart}${t().stp[c.liftStatus] || "—"}` : (t().st[c.status] || ""), c.planDay !== dayOf(c.date) ? t().swapTag(wdName(c.planDay)) : "", c.runKm ? c.runKm + " km" + (c.runTime ? " " + c.runTime : "") : (c.runTime || ""), c.notes || ""].filter(Boolean).join(" · ")));
     r.append(el("span", c.weight != null ? fmt(c.weight) + " kg" : "", "mut"));
     rec.append(r);
   });

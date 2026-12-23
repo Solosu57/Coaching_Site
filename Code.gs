@@ -27,7 +27,7 @@ const SCHEMA = {
   Days: ['每日安排', { programId: '課表代號', day: '星期幾', titleZh: '標題', titleEn: '標題（英）', introZh: '說明', introEn: '說明（英）', noteZh: '提醒', noteEn: '提醒（英）', posing: '練 Posing' }],
   Exercises: ['動作', { programId: '課表代號', day: '星期幾', order: '順序', nameZh: '動作名稱', nameEn: '動作名稱（英）', setsZh: '組數次數', setsEn: '組數次數（英）', whyZh: '為什麼', whyEn: '為什麼（英）', howZh: '怎麼做', howEn: '怎麼做（英）', progressZh: '進步目標', progressEn: '進步目標（英）', video: '示範影片', log: '要回報重量' }],
   Videos: ['Posing 影片', { programId: '課表代號', section: '分類', title: '影片標題', by: '作者', url: '連結' }],
-  Checkins: ['每日回報', { email: '學員帳號', date: '日期', status: '完成狀況', runStatus: '跑步狀況', liftStatus: '重訓狀況', weight: '體重 kg', fatigue: '疲勞 1-10', sleep: '睡眠小時', cycle: '生理期第幾天', runKm: '跑步 km', runPace: '配速', liftsText: '動作紀錄', lifts: '動作紀錄（系統用，勿改）', notes: '心得', savedAt: '送出時間' }],
+  Checkins: ['每日回報', { email: '學員帳號', date: '日期', status: '完成狀況', runStatus: '跑步狀況', liftStatus: '重訓狀況', weight: '體重 kg', fatigue: '疲勞 1-10', sleep: '睡眠小時', cycle: '生理期第幾天', runKm: '跑步 km', runPace: '配速', runTime: '跑步時間', liftsText: '動作紀錄', lifts: '動作紀錄（系統用，勿改）', notes: '心得', savedAt: '送出時間' }],
   Profiles: ['學員資料', { email: '學員帳號', updatedAt: '填寫時間', gender: '性別', birthYear: '出生年', height: '身高 cm', bodyWeight: '體重 kg', experience: '訓練經歷', injuries: '傷病或身體狀況', pb5k: '5K 成績', pb10k: '10K 成績', pbHalf: '半馬成績', pbFull: '全馬成績', easyPace: '輕鬆跑配速', weeklyKm: '目前週跑量 km', strength: '重訓經驗', availability: '可訓練時間', goal: '目標', other: '其他想讓教練知道的' }],
   Reminders: ['回報提醒', { email: '學員帳號', date: '日期', createdAt: '建立時間' }],
   Feedback: ['每週回饋', { email: '學員帳號', week: '該週週一', textZh: '回饋內容', textEn: '回饋內容（英）', publish: '給學員看' }]
@@ -174,7 +174,7 @@ function saveCheckin_(student, c) {
   const record = {
     email, date, status: STATUS_ZH[status] || '', runStatus: PART_ZH[runStatus] || '', liftStatus: PART_ZH[liftStatus] || '', liftsText,
     weight: num_(c.weight, 25, 200), fatigue: num_(c.fatigue, 1, 10), sleep: num_(c.sleep, 0, 16),
-    cycle: num_(c.cycle, 1, 60), runKm: num_(c.runKm, 0, 60), runPace: text_(c.runPace, 12),
+    cycle: num_(c.cycle, 1, 60), runKm: num_(c.runKm, 0, 60), runPace: text_(c.runPace, 12), runTime: text_(c.runTime, 12),
     lifts: JSON.stringify(lifts), notes: text_(c.notes, 1500),
     savedAt: Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm')
   };
@@ -243,6 +243,12 @@ function migrateV2() {
     sh.getRange(1, at + 1).setValue(label);
     sh.getRange(2, at + 1, Math.max(sh.getMaxRows() - 1, 1), 1).setNumberFormat('@');
   });
+  if (head().indexOf('runTime') < 0) {
+    const at = head().indexOf('runPace') + 1;
+    sh.insertColumnAfter(at);
+    sh.getRange(1, at + 1).setValue('跑步時間');
+    sh.getRange(2, at + 1, Math.max(sh.getMaxRows() - 1, 1), 1).setNumberFormat('@');
+  }
   profileSheet_();
   return head().join(',');
 }

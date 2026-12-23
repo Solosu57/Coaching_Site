@@ -286,10 +286,13 @@ function coachFeedback_(p) {
   if (!email || !/^\d{4}-\d{2}-\d{2}$/.test(week)) throw new Error('bad_feedback');
   if (!table_('Students').rows.some(function (s) { return String(s.email).trim().toLowerCase() === email; })) throw new Error('no_student');
   const text = text_(p.text, 3000), publish = !!p.publish;
+  let notify = false;
   const lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
     const t = table_('Feedback');
     const ex = t.rows.find(function (r) { return String(r.email).trim().toLowerCase() === email && String(r.week) === week; });
+    const wasPub = ex && (ex.publish === true || String(ex.publish).toUpperCase() === 'TRUE');
+    notify = publish && text && (!wasPub || String(ex.textZh) !== text);
     const rec = { email: email, week: week, textZh: text, textEn: '', publish: publish };
     const row = ex ? ex._row : Math.max(1, t.rows.filter(function (r) { return String(r.email).trim(); }).reduce(function (m, r) { return Math.max(m, r._row); }, 1)) + 1;
     t.head.forEach(function (k, j) {
@@ -298,5 +301,7 @@ function coachFeedback_(p) {
       if (k === 'publish') cell.setValue(publish); else { cell.setNumberFormat('@'); cell.setValue(String(rec[k])); }
     });
   } finally { lock.releaseLock(); }
-  return { saved: true, publish: publish };
+  let mailed = false, mailError = '';
+  if (notify) { try { sendFeedbackMail_(email, text); mailed = true; } catch (e) { mailError = String(e && e.message || e); } }
+  return { saved: true, publish: publish, mailed: mailed, mailError: mailError };
 }

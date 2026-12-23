@@ -331,6 +331,28 @@ function reminderMail_(email, date) {
     '<div style="font-size:14px;margin-top:18px">Solo大乾哥</div></div></div>';
   return { to: email, subject: subject, text: text, html: html };
 }
+/** 教練發布回饋時寄給學員的通知信。 */
+function feedbackMail_(email, text) {
+  const st = table_('Students').rows.find(s => String(s.email).trim().toLowerCase() === email) || {};
+  const name = String(st.name || '').trim();
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const subject = '【Solo大乾哥】給你的訓練回饋';
+  const body = (name ? name + '，' : '') + '嗨！\n\n教練剛給你新的回饋：\n\n' + text + '\n\n打開網站看：' + SITE_URL + '\n\nSolo大乾哥';
+  const html =
+    '<div style="background:#F3EFE8;padding:24px 12px;font-family:-apple-system,BlinkMacSystemFont,\'PingFang TC\',\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif">' +
+    '<div style="max-width:440px;margin:0 auto;background:#FFFDF9;border-radius:18px;padding:26px 24px;color:#2E2A25">' +
+    '<div style="font-size:13px;color:#8A8177;letter-spacing:.5px">Solo大乾哥 · 訓練回饋</div>' +
+    '<div style="font-size:21px;font-weight:600;margin:10px 0 16px">' + esc(name ? name + '，' : '') + '教練給你新的回饋</div>' +
+    '<div style="background:#F3EEE5;border-radius:12px;padding:16px;font-size:15px;line-height:1.85;white-space:pre-line">' + esc(text) + '</div>' +
+    '<a href="' + esc(SITE_URL) + '" style="display:block;text-align:center;background:#D9C3A0;color:#2E2A25;text-decoration:none;font-weight:600;font-size:16px;border-radius:999px;padding:14px 0;margin:22px 0 14px">打開網站</a>' +
+    '<div style="font-size:12.5px;color:#8A8177;line-height:1.7">有問題直接回這封信就會寄給教練。</div>' +
+    '<div style="font-size:14px;margin-top:18px">Solo大乾哥</div></div></div>';
+  return { to: email, subject: subject, text: body, html: html };
+}
+function sendFeedbackMail_(email, text) {
+  const m = feedbackMail_(email, text);
+  MailApp.sendEmail({ to: m.to, subject: m.subject, body: m.text, htmlBody: m.html, name: 'Solo大乾哥', replyTo: COACH_EMAILS[0] });
+}
 function sendReminderMail_(email, date) {
   const m = reminderMail_(email, date);
   MailApp.sendEmail({ to: m.to, subject: m.subject, body: m.text, htmlBody: m.html, name: 'Solo大乾哥', replyTo: COACH_EMAILS[0] });

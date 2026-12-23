@@ -337,6 +337,36 @@ input.box:focus,input.fin:focus,textarea.fin:focus{outline:none;border-color:var
 .lprog{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px}
 .lprog span{font-size:12px;padding:4px 10px;border-radius:99px;background:var(--c2);color:var(--mu);transition:background .2s,color .2s}
 .lprog span.ok{background:var(--ac);color:var(--ai);font-weight:600}
+/* 教練後台：收合、搜尋、沒回報名單 */
+.ctools{display:flex;gap:8px;align-items:center;margin:4px 0 10px}
+.ctools input{flex:1;border:1.5px solid transparent;border-radius:12px;background:var(--well);color:var(--tx);padding:10px 12px;font:inherit;font-size:15px;box-shadow:inset 0 2px 4px rgba(0,0,0,.22)}
+.ctools input:focus{outline:none;border-color:var(--ac)}
+.ctools .tag{white-space:nowrap}
+.cc .cbody{display:none}.cc.open .cbody{display:block}
+.cc .ctog{border:0;background:var(--c2);color:var(--tx);border-radius:99px;padding:7px 14px;font:inherit;font-size:13px;margin-top:10px;box-shadow:0 3px 0 var(--kb)}
+.cc .ctog:active{transform:translateY(2px);box-shadow:0 1px 0 var(--kb)}
+.cmiss{background:var(--c1);border-radius:var(--r);padding:14px 16px;margin-bottom:12px;border-left:5px solid #D9634F}
+.cmiss h3{font-size:15px;margin:0 0 8px}
+.cmiss .mr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.cmiss .mr:first-of-type{border-top:0}
+.cmiss .mr b{font-weight:600}
+.cmiss .mr .mut{font-size:12.5px}
+.cmiss .ctog{background:var(--c2);color:var(--tx);box-shadow:0 3px 0 var(--kb);font-weight:500;margin-top:8px}
+.cmiss button{border:0;border-radius:99px;padding:7px 12px;font:inherit;font-size:13px;background:var(--ac);color:var(--ai);font-weight:600;white-space:nowrap;box-shadow:0 3px 0 var(--acd)}
+.cmiss button:disabled{background:var(--c2);color:var(--mu);box-shadow:none}
+/* 新手導覽 */
+.tour{position:fixed;inset:0;z-index:60}
+.tour .hole{position:fixed;border-radius:18px;box-shadow:0 0 0 9999px rgba(0,0,0,.62);transition:all .25s ease;pointer-events:none;outline:2px solid var(--ac);outline-offset:3px}
+.tour .bub{position:fixed;left:16px;right:16px;max-width:420px;margin:0 auto;background:var(--bg);color:var(--tx);border-radius:18px;padding:16px 16px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:top .25s ease}
+.tour .bub h4{margin:0 0 4px;font-size:17px}
+.tour .bub p{margin:0;font-size:14.5px;line-height:1.7}
+.tour .bub .tb{display:flex;align-items:center;gap:8px;margin-top:12px}
+.tour .bub .tb .n{font-size:12px;color:var(--mu);margin-right:auto}
+.tour .bub .tb button{border:0;border-radius:99px;padding:9px 16px;font:inherit;font-size:14px;background:var(--c2);color:var(--tx);box-shadow:0 3px 0 var(--kb)}
+.tour .bub .tb button.acc{background:var(--ac);color:var(--ai);font-weight:600;box-shadow:0 3px 0 var(--acd)}
+.tour .bub .tb button:active{transform:translateY(2px)}
+.a2hs{position:relative}
+.a2hs ol{margin:6px 0 0;padding-left:20px;line-height:1.75}
 /* 點擊範圍至少 36–44 px */
 .seg.mini button{min-height:38px}
 button.tag{min-height:32px;padding:4px 12px}
@@ -490,6 +520,8 @@ button.tag{min-height:32px;padding:4px 12px}
     <div class="bar"><button type="button" class="ic" id="cBack" aria-label="Back">‹</button><span class="ttl">教練後台</span><button type="button" class="ic" id="cReload" aria-label="Reload">↻</button></div>
     <div class="cw"><button type="button" id="cPrev" aria-label="上一週">‹</button><span id="cWeek"></span><button type="button" id="cNext" aria-label="下一週">›</button></div>
     <div class="cstats" id="cStats"></div>
+    <div class="cmiss" id="cMissing" hidden></div>
+    <div class="ctools"><input type="search" id="cSearch" placeholder="搜尋學員名字" aria-label="搜尋學員名字" autocomplete="off"><button type="button" class="tag" id="cExpand">全部展開</button></div>
     <div class="seg mini" id="cFilter"></div>
     <div class="mut sm" id="cMsg" style="margin-top:10px"></div>
     <div class="clist" id="cList"></div>
@@ -510,6 +542,7 @@ button.tag{min-height:32px;padding:4px 12px}
       <div class="set" id="mVibRow" style="border-top:1px solid var(--line)" hidden><span data-t="vib"></span><div class="seg" id="mVib"></div></div>
     </div>
     <button class="btn acc" id="toCoach" style="margin-top:16px" hidden>教練後台</button>
+    <button class="btn ghost" id="mTour" style="margin-top:16px" data-t="tourAgain"></button>
     <button class="btn ghost" id="signOut" style="margin-top:16px" data-t="signOut"></button>
   </section>
 </div>
@@ -552,7 +585,9 @@ const T = {
       notes: ["這格最重要", "寫下感覺、哪裡痠或不舒服、哪個動作不確定，教練每週都會看。"] },
     rpeH: "自覺強度是什麼？", rpeIntro: "用 1–10 分形容「現在有多累」，跟配速無關，只看你的感覺。課表寫「自覺 3–5 分」就是照這個表。",
     rpe: [["1–2", "非常輕鬆", "像散步，幾乎不喘"], ["3–4", "輕鬆", "可以完整聊天、講長句子"], ["5–6", "中等", "能講句子，但要停下來換氣"], ["7–8", "吃力", "只能講幾個字"], ["9", "非常吃力", "講不出話，只能撐一下"], ["10", "全力", "完全沒辦法再快"]],
-    rpeBtn: "ⓘ 自覺強度怎麼看", rpeEasy: "輕鬆跑 3–5 分", rpeEnds: ["很輕鬆", "全力"], gotIt: "知道了", welcomeH: "歡迎！三個步驟就會用", welcome: ["看「課表」：點開動作有說明和示範影片", "練完按下面中間的「＋」回報：重量、跑步、疲勞和心得", "在首頁看教練每週的回饋"],
+    rpeBtn: "ⓘ 自覺強度怎麼看", rpeEasy: "輕鬆跑 3–5 分", rpeEnds: ["很輕鬆", "全力"], gotIt: "知道了", tourSteps: [["比賽倒數", "離比賽還有幾天，右邊是你現在的訓練階段。"], ["今天的訓練", "今天要練什麼都在這裡。按「開始訓練」看完整課表，練完也可以從這裡回報。"], ["本週完成", "這週該練的天數裡，已經完成幾天。"], ["7 天平均體重", "早上空腹量的體重，看 7 天平均比看單日準。"], ["教練的回饋", "教練寫給你的回饋會出現在這裡，有新回饋也會寄信到你的 Gmail。"], ["課表", "一週每天的課、動作說明和示範影片。"], ["回報", "練完按中間的「＋」：訓練狀況、重量、跑步、疲勞、心得。"], ["進度", "體重和主要動作重量的變化，還有最近的紀錄。"], ["我的", "學員資料、語言、深淺色、按鍵音效都在這裡。導覽也可以在這裡重看。"]], tourNext: "下一步", tourPrev: "上一步", tourSkip: "略過", tourDone: "開始使用", tourAgain: "重看新手導覽",
+    a2hsH: "加到主畫面，用起來像 App", a2hsIOS: ["點瀏覽器的「分享」按鈕（方框加向上箭頭）", "往下滑，選「加入主畫面」", "之後從主畫面的圖示打開就好"], a2hsAnd: ["點瀏覽器右上角「⋮」", "選「加到主畫面」或「安裝應用程式」", "之後從主畫面的圖示打開就好"], a2hsBtn: "加到主畫面",
+    welcomeH: "歡迎！三個步驟就會用", welcome: ["看「課表」：點開動作有說明和示範影片", "練完按下面中間的「＋」回報：重量、跑步、疲勞和心得", "在首頁看教練每週的回饋"],
     preH: "送出前確認一下", preNoNotes: "還沒寫心得：一句也好，告訴教練今天的感覺。", preNoLifts: "主要動作還沒填重量。", preBigKm: k => `跑步距離寫 ${k} km，確定沒打錯嗎？（小數點要用「.」）`, draftBack: "已帶回上次還沒送出的內容", draftKept: "剛剛填的內容有先存在手機裡，登入後再按送出就好。", notesLeft: n => `還可以寫 ${n} 字`, goBack: "回去填", sendAnyway: "直接送出",
     profTitle: "學員資料", profTipH: "第一次使用，先填一下", profTip: "這些資料讓教練知道你的程度，課表和配速才抓得準。不知道的可以空著，之後在「我的」也能改。",
     fGender: "性別", gender: { male: "男", female: "女", other: "其他" }, fBirth: "出生年", fHeight: "身高 cm", fWeight: "體重 kg",
@@ -589,7 +624,9 @@ const T = {
       notes: ["This box matters most", "How it felt, anything sore, anything you weren't sure about. Your coach reads these every week."] },
     rpeH: "What is RPE?", rpeIntro: "Rate how hard it feels from 1 to 10. It's about effort, not pace. \"RPE 3–5\" in your plan means this scale.",
     rpe: [["1–2", "Very easy", "Like walking, barely breathing harder"], ["3–4", "Easy", "You can chat in full sentences"], ["5–6", "Moderate", "Sentences, but you pause to breathe"], ["7–8", "Hard", "Only a few words at a time"], ["9", "Very hard", "Can't talk, just hanging on"], ["10", "Max", "Nothing left"]],
-    rpeBtn: "ⓘ How to read RPE", rpeEasy: "Easy runs: 3–5", rpeEnds: ["Very easy", "All out"], gotIt: "Got it", welcomeH: "Welcome! Three steps", welcome: ["Program: tap an exercise for notes and a demo video", "After training, tap + at the bottom to check in", "Read your coach's weekly feedback on Home"],
+    rpeBtn: "ⓘ How to read RPE", rpeEasy: "Easy runs: 3–5", rpeEnds: ["Very easy", "All out"], gotIt: "Got it", tourSteps: [["Race countdown", "Days until your race, with your current training phase on the right."], ["Today's training", "Everything for today. Tap the button to see the full session; you can check in from here too."], ["This week", "How many of this week's training days you've completed."], ["7-day average weight", "Weigh in each morning; the 7-day average is more reliable than one day."], ["Coach feedback", "Your coach's feedback shows up here, and you'll get an email when there's new feedback."], ["Program", "Each day's session, exercise notes and demo videos."], ["Check in", "After training tap + : status, weights, run, fatigue and notes."], ["Progress", "Weight and key-lift trends plus your recent check-ins."], ["Me", "Your profile, language, theme and sounds. You can replay this tour here."]], tourNext: "Next", tourPrev: "Back", tourSkip: "Skip", tourDone: "Let's go", tourAgain: "Replay the tour",
+    a2hsH: "Add to your Home Screen for an app-like feel", a2hsIOS: ["Tap the browser's Share button (square with an arrow)", "Scroll down and choose “Add to Home Screen”", "Open it from the Home Screen icon from now on"], a2hsAnd: ["Tap ⋮ at the top right of the browser", "Choose “Add to Home screen” or “Install app”", "Open it from the Home Screen icon from now on"], a2hsBtn: "Add to Home Screen",
+    welcomeH: "Welcome! Three steps", welcome: ["Program: tap an exercise for notes and a demo video", "After training, tap + at the bottom to check in", "Read your coach's weekly feedback on Home"],
     preH: "Before you save", preNoNotes: "No notes yet. One line about how it felt helps your coach.", preNoLifts: "Key lifts have no weights yet.", preBigKm: k => `Run distance is ${k} km. Is that right? (Use "." for decimals.)`, draftBack: "Restored what you hadn't saved last time", draftKept: "What you entered is kept on this phone. Sign in and save again.", notesLeft: n => `${n} characters left`, goBack: "Go back", sendAnyway: "Save anyway",
     profTitle: "About you", profTipH: "First time here", profTip: "This helps your coach set the right paces and loads. Leave anything you don't know blank; you can edit it later under Me.",
     fGender: "Gender", gender: { male: "Male", female: "Female", other: "Other" }, fBirth: "Birth year", fHeight: "Height cm", fWeight: "Weight kg",
@@ -645,9 +682,9 @@ function curWeek() {
 }
 function pickWeek(txt) {
   const s = String(txt || "");
-  if (!s.includes("｜") || !/第\s*\d+\s*週/.test(s)) return s;
+  if (!s.includes("｜") || !/(第\s*\d+\s*週|week\s*\d+)/i.test(s)) return s;
   const w = curWeek(); let best = null, bn = -1, first = null;
-  s.split("｜").forEach(p => { const m = /^\s*第\s*(\d+)\s*週\s*(.*)$/.exec(p); if (!m) return; const n = +m[1]; if (first === null) first = m[2].trim(); if (n <= w && n > bn) { bn = n; best = m[2].trim(); } });
+  s.split("｜").forEach(p => { const m = /^\s*(?:第\s*(\d+)\s*週|week\s*(\d+))\s*(.*)$/i.exec(p); if (!m) return; const n = +(m[1] || m[2]); m[2] = m[3]; if (first === null) first = m[2].trim(); if (n <= w && n > bn) { bn = n; best = m[2].trim(); } });
   return best ?? first ?? s;
 }
 const L = (o, base) => o ? pickWeek(o[base + (lang === "zh" ? "Zh" : "En")] || o[base + (lang === "zh" ? "En" : "Zh")] || "") : "";
@@ -796,6 +833,7 @@ function renderHome() {
     b.onclick = () => { prevView = view; $("date").value = ds; presetDay = dayOf(ds); formDate = null; show("log"); };
     hp.append(b);
   });
+  renderA2hs(hp);
   $("hDate").textContent = dateLabel(today, true);
   $("hHello").textContent = t().hi + (data.student.name || "");
   const showD = p.showDate ? parse(p.showDate) : null;
@@ -1128,6 +1166,7 @@ function notesCount() {
 }
 $("notes").addEventListener("input", notesCount);
 $("form").addEventListener("input", updProg);
+$("mTour").onclick = () => startTour(true);
 const demo = pk => { fx("tap", true, pk); setTimeout(() => fx("pick", true, pk), 260); setTimeout(() => fx("light", true, pk), 520); setTimeout(() => fx("success", true, pk), 800); };
 $("mListen").onclick = e => { e.stopPropagation(); demo(); };
 $("runKm").addEventListener("input", autoPace);
@@ -1216,14 +1255,59 @@ function rpeTable(hl) {
 function showRpe() { const b = el("div"); b.append(el("h3", t().rpeH), rpeTable(["3–4", "5–6"])); openModal(b); }
 $("pRpe").onclick = showRpe;
 function maybeWelcome() {
-  if (tipsSeen().welcome) return;
+  if (tipsSeen().welcome) { if (!tipsSeen().tour) setTimeout(() => { if ($("modal").hidden) startTour(); }, 400); return; }
   const body = el("div"); body.append(el("h3", t().welcomeH));
   const ol = el("ol"); t().welcome.forEach(w => ol.append(el("li", w))); body.append(ol);
   body.append(el("h3", t().rpeH)); body.lastChild.style.marginTop = "18px"; body.append(rpeTable());
   const btns = el("div", null, "btns"), ok = el("button", t().gotIt, "btn acc"); ok.type = "button";
-  ok.onclick = () => { tipsSeen().welcome = 1; savePrefs(); closeModal(); };
+  ok.onclick = () => { tipsSeen().welcome = 1; savePrefs(); closeModal(); startTour(); };
   btns.append(ok); body.append(btns); openModal(body);
-  $("mX").onclick = () => { tipsSeen().welcome = 1; savePrefs(); closeModal(); $("mX").onclick = closeModal; };
+  $("mX").onclick = () => { tipsSeen().welcome = 1; savePrefs(); closeModal(); $("mX").onclick = closeModal; startTour(); };
+}
+/* 加到主畫面 */
+let installEvt = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (data && view === "home") renderHome(); });
+const standalone = () => (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+function renderA2hs(hp) {
+  if (standalone() || tipsSeen().a2hs || !tipsSeen().tour) return;
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const box = el("div", null, "tip a2hs"); box.append(el("b", t().a2hsH));
+  if (installEvt && !ios) { const b = el("button", t().a2hsBtn, "btn ghost"); b.type = "button"; b.style.marginTop = "10px"; b.onclick = async () => { installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; tipsSeen().a2hs = 1; savePrefs(); renderHome(); }; box.append(b); }
+  else { const ol = el("ol"); (ios ? t().a2hsIOS : t().a2hsAnd).forEach(x => ol.append(el("li", x))); box.append(ol); }
+  const x = el("button", "×", "x"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.onclick = () => { tipsSeen().a2hs = 1; savePrefs(); box.remove(); };
+  box.append(x); hp.append(box);
+}
+/* 新手導覽：首頁每一格是什麼 */
+function startTour(force) {
+  if (!data || !data.student || (!force && tipsSeen().tour)) return;
+  if (view !== "home") { navPush = false; show("home"); }
+  const targets = [$("hCount").hidden ? null : $("hCount"), $("hGo").closest(".card"), $("hRing").closest(".card"), $("hAvg").closest(".card"), $("hFb"),
+    document.querySelector('.nav [data-v=plan]'), document.querySelector('.nav .plus'), document.querySelector('.nav [data-v=progress]'), document.querySelector('.nav [data-v=me]')];
+  const steps = t().tourSteps.map((s, i) => [targets[i], s]).filter(x => x[0]);
+  let i = 0;
+  const ov = el("div", null, "tour"), hole = el("div", null, "hole"), bub = el("div", null, "bub");
+  bub.setAttribute("role", "dialog"); bub.setAttribute("aria-live", "polite");
+  ov.append(hole, bub); document.body.append(ov);
+  const end = () => { ov.remove(); tipsSeen().tour = 1; savePrefs(); window.removeEventListener("resize", place); scrollTo({ top: 0, behavior: "smooth" }); renderHome(); };
+  function place() {
+    const [tg, [h, p]] = steps[i];
+    const inNav = !!tg.closest(".nav");
+    if (!inNav) tg.scrollIntoView({ block: "center", behavior: "instant" in document.documentElement ? "instant" : "auto" });
+    const r = tg.getBoundingClientRect(), pad = inNav ? 6 : 4;
+    Object.assign(hole.style, { left: r.left - pad + "px", top: r.top - pad + "px", width: r.width + pad * 2 + "px", height: r.height + pad * 2 + "px", borderRadius: inNav && tg.classList.contains("plus") ? "50%" : "18px" });
+    bub.textContent = "";
+    bub.append(el("h4", h), el("p", p));
+    const tb = el("div", null, "tb"); tb.append(el("span", `${i + 1} / ${steps.length}`, "n"));
+    const skip = el("button", t().tourSkip), prev = el("button", t().tourPrev), next = el("button", i === steps.length - 1 ? t().tourDone : t().tourNext, "acc");
+    [skip, prev, next].forEach(b => b.type = "button");
+    skip.onclick = end; prev.onclick = () => { i--; place(); }; next.onclick = () => { if (i === steps.length - 1) end(); else { i++; place(); } };
+    if (i > 0) tb.append(prev); else tb.append(skip);
+    tb.append(next); bub.append(tb);
+    const bh = bub.offsetHeight, below = r.bottom + 14, above = r.top - bh - 14;
+    bub.style.top = (inNav || below + bh > innerHeight - 10 ? Math.max(10, above) : below) + "px";
+  }
+  window.addEventListener("resize", place);
+  requestAnimationFrame(place);
 }
 
 /* ----- 學員資料 ----- */
@@ -1306,11 +1390,44 @@ function renderCoach() {
   renderStats();
   const f = $("cFilter"); f.textContent = "";
   [["all", "全部"], ["care", "需要關心"], ["todo", "還沒發布回饋"]].forEach(([k, l]) => { const b = el("button", l); b.type = "button"; b.classList.toggle("on", k === coachFilter); b.onclick = () => { coachFilter = k; renderCoach(); }; f.append(b); });
+  renderMissing();
+  const q = ($("cSearch").value || "").trim().toLowerCase();
+  $("cExpand").textContent = coachAllOpen ? "全部收合" : "全部展開";
   const list = $("cList"); list.textContent = "";
-  const shown = R.filter(r => coachFilter === "all" || (coachFilter === "care" ? r.care : !(r.feedback && r.feedback.publish)));
+  const shown = R.filter(r => coachFilter === "all" || (coachFilter === "care" ? r.care : !(r.feedback && r.feedback.publish))).filter(r => !q || String(r.name).toLowerCase().includes(q));
   if (!shown.length) list.append(el("p", "沒有符合的學員。", "mut sm"));
   shown.forEach(r => list.append(coachCard(r)));
 }
+let coachAllOpen = false; const coachOpen = new Set();
+$("cSearch").addEventListener("input", () => renderCoach());
+$("cExpand").onclick = () => { coachAllOpen = !coachAllOpen; coachOpen.clear(); renderCoach(); };
+/* 沒回報名單：這週已經過去、該練卻沒回報的日子（不會自動提醒學員） */
+function renderMissing() {
+  const box = $("cMissing"), today = ymd(new Date());
+  const rows = coachData.reports.map(r => {
+    const miss = r.days.filter(x => x.state === "missed");
+    let streak = 0; for (let i = r.days.length - 1; i >= 0; i--) { const x = r.days[i]; if (x.date >= today || !x.train) continue; if (x.state === "missed") streak++; else break; }
+    return { r, miss, streak };
+  }).filter(o => o.miss.length).sort((a, b) => b.streak - a.streak || b.miss.length - a.miss.length);
+  box.hidden = !rows.length; box.textContent = ""; if (!rows.length) return;
+  box.append(el("h3", `還沒回報（${rows.length} 位）`));
+  rows.forEach(({ r, miss, streak }, idx) => {
+    const row = el("div", null, "mr"), left = el("div");
+    left.append(el("b", r.name), el("div", miss.map(x => "週" + WDZ[x.d - 1]).join("、") + (streak >= 2 ? `・最近連續 ${streak} 天` : ""), "mut"));
+    const last = miss[miss.length - 1], b = el("button", last.reminded ? "已提醒" : "提醒補週" + WDZ[last.d - 1]); b.type = "button"; b.disabled = !!last.reminded;
+    b.onclick = async () => {
+      b.disabled = true; b.textContent = "寄送中…";
+      try {
+        const res = await api("coachRemind", { remind: { email: r.email, date: last.date } });
+        if (res.ok) { last.reminded = true; b.textContent = res.mailed ? "已提醒（已寄信）" : "已提醒"; const old = [...document.querySelectorAll(".cc")].find(c => c.dataset.email === r.email); if (old) old.replaceWith(coachCard(r)); }
+        else { b.textContent = "失敗，再試一次"; b.disabled = false; }
+      } catch (e) { b.textContent = "連線失敗"; b.disabled = false; }
+    };
+    row.append(left, b); if (idx >= 5 && !missAll) row.hidden = true; box.append(row);
+  });
+  if (rows.length > 5) { const m = el("button", missAll ? "收起" : `看全部 ${rows.length} 位`, "ctog"); m.type = "button"; m.onclick = () => { missAll = !missAll; renderMissing(); }; box.append(m); }
+}
+let missAll = false;
 function renderStats() {
   const R = coachData.reports;
   const care = R.filter(r => r.care).length, pub = R.filter(r => r.feedback && r.feedback.publish).length;
@@ -1318,7 +1435,7 @@ function renderStats() {
   [["學員", R.length], ["需要關心", care], ["全部完成", R.filter(r => r.train && r.full >= r.train).length], ["回饋已發布", `${R.length} 位發布 ${pub} 位`]].forEach(([a, b]) => { const d = el("div"); d.append(el("b", String(b)), a); st.append(d); });
 }
 function coachCard(r) {
-  const c = el("article", null, "cc" + (r.care ? " care" : ""));
+  const c = el("article", null, "cc" + (r.care ? " care" : "")); c.dataset.email = r.email;
   const top = el("div", null, "top"), left = el("div");
   left.append(el("div", r.name, "nm"), el("div", `${r.programTitle} · 第 ${r.week} 週` + (r.daysToShow != null && r.daysToShow >= 0 ? ` · 比賽倒數 ${r.daysToShow} 天` : ""), "sub"));
   const chips = el("div"); chips.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end";
@@ -1371,7 +1488,7 @@ function coachCard(r) {
     msg.textContent = "儲存中…";
     try {
       const res = await api("coachFeedback", { feedback: { email: r.email, week: coachData.week, text: ta.value.trim(), publish } });
-      if (res.ok) { r.feedback = { text: ta.value.trim(), publish }; msg.textContent = publish ? "已發布，學員首頁看得到" : "草稿已存"; const nc = coachCard(r); c.replaceWith(nc); nc.querySelector(".cmsg").textContent = msg.textContent; renderStats(); }
+      if (res.ok) { r.feedback = { text: ta.value.trim(), publish }; msg.textContent = publish ? (res.mailed ? "已發布，也寄信通知學員了" : res.mailError ? "已發布，但通知信沒寄出（" + res.mailError + "）" : "已發布，學員首頁看得到") : "草稿已存"; const nc = coachCard(r); c.replaceWith(nc); nc.querySelector(".cmsg").textContent = msg.textContent; renderStats(); }
       else msg.textContent = "儲存失敗：" + res.error;
     } catch (e) { msg.textContent = t().offline; }
   };
@@ -1381,6 +1498,18 @@ function coachCard(r) {
 
   mk("複製給 Claude 寫回饋", "", () => copyText(r.summary, msg));
   c.append(btns, msg);
+  /* 收合：預設只展開「需要關心」的學員 */
+  const body = el("div", null, "cbody"), first = c.querySelector("details");
+  let n = first; const move = []; while (n) { move.push(n); n = n.nextSibling; }
+  move.forEach(x => body.append(x)); c.append(body);
+  const open = coachAllOpen || coachOpen.has(r.email) || (r.care && !coachOpen.has("x:" + r.email));
+  c.classList.toggle("open", open);
+  const tg = el("button", open ? "收合 ▴" : "看明細、寫回饋 ▾", "ctog"); tg.type = "button";
+  tg.onclick = () => {
+    const now = !c.classList.contains("open"); c.classList.toggle("open", now); tg.textContent = now ? "收合 ▴" : "看明細、寫回饋 ▾";
+    if (now) { coachOpen.add(r.email); coachOpen.delete("x:" + r.email); } else { coachOpen.delete(r.email); coachOpen.add("x:" + r.email); }
+  };
+  c.insertBefore(tg, body);
   return c;
 }
 

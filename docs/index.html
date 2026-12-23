@@ -33,7 +33,7 @@
   var p = {}; try { p = JSON.parse(localStorage.getItem("prefs") || "{}"); } catch (e) {}
   var dark = p.theme ? p.theme === "dark" : !(window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches);
   document.documentElement.dataset.theme = dark ? "dark" : "light";
-  var dk = (location.search.match(/[?&]dk=([123])/) || [])[1];
+  var dk = (location.search.match(/[?&]dk=([1-5])/) || [])[1];
   if (dk) document.documentElement.dataset.dk = dk;
   document.documentElement.lang = p.lang === "en" ? "en" : "zh-Hant";
 })();
@@ -277,9 +277,11 @@ svg.chart{display:block;width:100%;height:150px;margin-top:10px}
 /* ===== 手感：實體按鈕（按下去會沉）、凹進去的輸入格、疲勞色塊 ===== */
 [data-theme=dark]{--kb:#46423D;--acd:#A88E66;--well:#151515;--glow:rgba(217,195,161,.26)}
 /* 深色配色候選（網址加 ?dk=1、2、3 預覽） */
-[data-theme=dark][data-dk="1"]{--bg:#17130F;--c1:#221C17;--c2:#30281F;--tx:#F4EDE4;--mu:#AB9D8C;--up:#DDBF92;--line:#30281F;--ac:#DDBF92;--kb:#4C3F32;--acd:#A8895C;--well:#110E0B}
-[data-theme=dark][data-dk="2"]{--bg:#0D1219;--c1:#172130;--c2:#22314A;--tx:#EEF2F8;--mu:#93A4BA;--up:#F2B866;--line:#22314A;--ac:#F2B866;--ai:#1A1206;--kb:#2F4360;--acd:#B9813A;--well:#090E14}
-[data-theme=dark][data-dk="3"]{--bg:#000000;--c1:#121212;--c2:#1F1F1F;--tx:#F5F5F5;--mu:#9A9A9A;--up:#CFF35E;--line:#1F1F1F;--ac:#CFF35E;--ai:#111A00;--kb:#383838;--acd:#8FAE2C;--well:#0A0A0A}
+[data-theme=dark][data-dk="1"]{--bg:#06141B;--c1:#11212D;--c2:#1E3240;--tx:#E6ECEE;--mu:#9BA8AB;--up:#CCD0CF;--line:#1E3240;--ac:#CCD0CF;--ai:#06141B;--kb:#2E4656;--acd:#8C9599;--well:#040E13}
+[data-theme=dark][data-dk="2"]{--bg:#000000;--c1:#141414;--c2:#222222;--tx:#F9F9F9;--mu:#A7A7A7;--up:#FF7A33;--line:#222222;--ac:#E85002;--ai:#FFFFFF;--kb:#3A3A3A;--acd:#9E3600;--well:#0A0A0A}
+[data-theme=dark][data-dk="3"]{--bg:#0C0B10;--c1:#1A1418;--c2:#2A1E26;--tx:#F2ECEF;--mu:#B3A3AC;--up:#E4A3BA;--line:#2A1E26;--ac:#E4E4EC;--ai:#44142C;--kb:#44142C;--acd:#9C9CAB;--well:#08070B}
+[data-theme=dark][data-dk="4"]{--bg:#0A0A0A;--c1:#161616;--c2:#242424;--tx:#F5F5F5;--mu:#8E8E8E;--up:#FFFFFF;--line:#242424;--ac:#FFFFFF;--ai:#0A0A0A;--kb:#3A3A3A;--acd:#A8A8A8;--well:#050505}
+[data-theme=dark][data-dk="5"]{--bg:#051F20;--c1:#0B2B26;--c2:#163832;--tx:#E9F5EC;--mu:#8EB69B;--up:#DAF1DE;--line:#163832;--ac:#DAF1DE;--ai:#051F20;--kb:#235347;--acd:#8EB69B;--well:#031516}
 [data-theme=light]{--kb:#CFC6B9;--acd:#B39466;--well:#F3EFE9;--glow:rgba(176,138,84,.24)}
 button{touch-action:manipulation;transition:transform .12s cubic-bezier(.3,.7,.4,1.4),box-shadow .12s,background-color .15s,color .15s}
 button:active{transform:scale(.95)}

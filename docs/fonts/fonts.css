@@ -1,3 +1,7 @@
+/* Solo Serif：網站常用字（介面＋課表＋最常用的約 700 字），一次載入，避免一部分字先顯示成黑體 */
+@font-face { font-family: 'Solo Serif'; font-style: normal; font-weight: 500; font-display: block; src: url(solo-serif-core-500.woff2) format('woff2'); }
+@font-face { font-family: 'Solo Serif'; font-style: normal; font-weight: 600; font-display: block; src: url(solo-serif-core-600.woff2) format('woff2'); }
+
 /* noto-serif-tc-[0]-500-normal */
 @font-face {
   font-family: 'Noto Serif TC';

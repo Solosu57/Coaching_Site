@@ -33,6 +33,8 @@
   var p = {}; try { p = JSON.parse(localStorage.getItem("prefs") || "{}"); } catch (e) {}
   var dark = p.theme ? p.theme === "dark" : !(window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches);
   document.documentElement.dataset.theme = dark ? "dark" : "light";
+  var dk = (location.search.match(/[?&]dk=([123])/) || [])[1];
+  if (dk) document.documentElement.dataset.dk = dk;
   document.documentElement.lang = p.lang === "en" ? "en" : "zh-Hant";
 })();
 </script>
@@ -274,6 +276,10 @@ svg.chart{display:block;width:100%;height:150px;margin-top:10px}
 
 /* ===== 手感：實體按鈕（按下去會沉）、凹進去的輸入格、疲勞色塊 ===== */
 [data-theme=dark]{--kb:#46423D;--acd:#A88E66;--well:#151515;--glow:rgba(217,195,161,.26)}
+/* 深色配色候選（網址加 ?dk=1、2、3 預覽） */
+[data-theme=dark][data-dk="1"]{--bg:#17130F;--c1:#221C17;--c2:#30281F;--tx:#F4EDE4;--mu:#AB9D8C;--up:#DDBF92;--line:#30281F;--ac:#DDBF92;--kb:#4C3F32;--acd:#A8895C;--well:#110E0B}
+[data-theme=dark][data-dk="2"]{--bg:#0D1219;--c1:#172130;--c2:#22314A;--tx:#EEF2F8;--mu:#93A4BA;--up:#F2B866;--line:#22314A;--ac:#F2B866;--ai:#1A1206;--kb:#2F4360;--acd:#B9813A;--well:#090E14}
+[data-theme=dark][data-dk="3"]{--bg:#000000;--c1:#121212;--c2:#1F1F1F;--tx:#F5F5F5;--mu:#9A9A9A;--up:#CFF35E;--line:#1F1F1F;--ac:#CFF35E;--ai:#111A00;--kb:#383838;--acd:#8FAE2C;--well:#0A0A0A}
 [data-theme=light]{--kb:#CFC6B9;--acd:#B39466;--well:#F3EFE9;--glow:rgba(176,138,84,.24)}
 button{touch-action:manipulation;transition:transform .12s cubic-bezier(.3,.7,.4,1.4),box-shadow .12s,background-color .15s,color .15s}
 button:active{transform:scale(.95)}
@@ -500,7 +506,6 @@ input.box:focus,input.fin:focus,textarea.fin:focus{outline:none;border-color:var
       <div class="set"><span data-t="language"></span><div class="seg" id="mLang"></div></div>
       <div class="set" style="border-top:1px solid var(--line)"><span data-t="theme"></span><div class="seg" id="mTheme"></div></div>
       <div class="set" style="border-top:1px solid var(--line)"><span><span data-t="sound"></span> <button type="button" class="tag" id="mListen" style="border:0;margin-left:4px" data-t="listen"></button></span><div class="seg" id="mSound"></div></div>
-      <div id="mPackRow" style="padding:4px 0 12px"><div class="mut sm" style="margin-bottom:8px" data-t="packLb"></div><div class="seg mini" id="mPack"></div></div>
       <div class="set" id="mVibRow" style="border-top:1px solid var(--line)" hidden><span data-t="vib"></span><div class="seg" id="mVib"></div></div>
     </div>
     <button class="btn acc" id="toCoach" style="margin-top:16px" hidden>教練後台</button>
@@ -668,7 +673,7 @@ function applyStatic() {
   document.querySelectorAll("[data-tp]").forEach(e => e.placeholder = t()[e.dataset.tp]);
   document.querySelectorAll("[data-act=lang]").forEach(b => { b.textContent = lang === "zh" ? "EN" : "中"; b.setAttribute("aria-label", lang === "zh" ? "Switch to English" : "切換成中文"); });
   $("demoBar").textContent = t().demo;
-  $("themeColor").content = document.documentElement.dataset.theme === "dark" ? "#121212" : "#F3F1ED";
+  $("themeColor").content = document.documentElement.dataset.theme === "dark" ? getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#121212" : "#F3F1ED";
 }
 function setLang(l) { lang = l; prefs.lang = l; savePrefs(); applyStatic(); if (data) renderAll(); }
 function setTheme(th) { document.documentElement.dataset.theme = th; prefs.theme = th; savePrefs(); applyStatic(); if (data) renderAll(); }
@@ -1053,13 +1058,13 @@ const PACK_KEYS = ["warm", "wood", "drop", "glass", "soft"];
 function fx(kind, force, pack) {
   if (prefs.sound !== false || force) {
     try {
-      const a = audio(); if (a) { const P = PACKS[pack || prefs.pack] || PACKS.warm; (P[kind] || P.tap)(a, a.currentTime + .005); }
+      const a = audio(); if (a) { const P = PACKS[pack || "soft"] || PACKS.soft; (P[kind] || P.tap)(a, a.currentTime + .005); }
     } catch (e) {}
   }
   if (!force && navigator.vibrate && prefs.vib !== false) navigator.vibrate(kind === "success" ? [35, 70, 50] : kind === "light" ? 20 : 30);
 }
 document.addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b || b.disabled || b.id === "saveBtn" || b.id === "mListen" || b.closest("#mSound,#mVib,#mPack")) return;
+  const b = e.target.closest("button"); if (!b || b.disabled || b.id === "saveBtn" || b.id === "mListen" || b.closest("#mSound,#mVib")) return;
   fx(b.closest(".stp,.step") ? "light" : b.closest(".seg,.dots,.days") ? "pick" : "tap");
 });
 function updProg() {
@@ -1433,8 +1438,7 @@ function renderMe() {
   seg("mLang", t().langs, lang === "zh" ? 0 : 1, i => setLang(i ? "en" : "zh"));
   seg("mTheme", t().themes, document.documentElement.dataset.theme === "dark" ? 0 : 1, i => setTheme(i ? "light" : "dark"));
   seg("mSound", t().offOn, prefs.sound === false ? 0 : 1, i => { prefs.sound = !!i; savePrefs(); renderMe(); if (i) fx("success"); });
-  $("mPackRow").hidden = prefs.sound === false;
-  seg("mPack", t().packs, Math.max(0, PACK_KEYS.indexOf(prefs.pack || "warm")), i => { prefs.pack = PACK_KEYS[i]; savePrefs(); renderMe(); demo(PACK_KEYS[i]); });
+
   $("mVibRow").hidden = !navigator.vibrate;
   seg("mVib", t().offOn, prefs.vib === false ? 0 : 1, i => { prefs.vib = !!i; savePrefs(); renderMe(); if (i) fx("tap"); });
   const pf = data.profile, box = $("mProfile"); box.textContent = "";

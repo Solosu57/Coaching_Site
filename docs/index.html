@@ -318,11 +318,14 @@ input.box:focus,input.fin:focus,textarea.fin:focus{outline:none;border-color:var
 #runCard #runPace{width:calc(50% - 2.6em)!important;min-width:6.5em}
 /* 重量的 －／＋ */
 .stp{display:inline-flex;gap:4px;flex:none}
+.setr .same{flex:none;min-width:44px;height:34px;border:0;border-radius:10px;background:var(--c2);color:var(--tx);font-size:13px;padding:0 6px;box-shadow:0 3px 0 var(--kb)}
+.setr .same:active{transform:translateY(2px);box-shadow:0 1px 0 var(--kb)}
+.setr .same.ph{visibility:hidden;box-shadow:none}
 .stp button{width:32px;height:34px;border:0;border-radius:10px;background:var(--c2);color:var(--tx);font-size:17px;line-height:1;padding:0}
 .setr{gap:5px}
 .setr input.box{flex:1 1 52px;width:auto;min-width:42px;max-width:64px}
 .setr .sn{flex:none}
-@media (max-width:360px){.setr .sn{width:36px;font-size:12px}.stp button{width:28px}}
+@media (max-width:360px){.setr .sn{width:36px;font-size:12px}.stp button{width:28px}.setr .same{min-width:38px;font-size:12px;padding:0 4px}}
 /* 疲勞色塊：1 綠 → 10 紅 */
 .dots{grid-template-columns:repeat(5,1fr);gap:7px}
 .dots button{height:44px;border-radius:12px;font-size:16px;font-weight:600;color:#1b1b1b;opacity:.5;box-shadow:0 3px 0 rgba(0,0,0,.25);margin-bottom:3px}
@@ -577,7 +580,7 @@ const T = {
     startTraining: "開始訓練", logged: "今天已回報", rest: "好好休息", restSub: "今天是休息日", noFb: "教練的回饋會出現在這裡。",
     exercises: n => `${n} 個動作`, home: "首頁", program: "課表", progress: "進度", me: "我的",
     why: "為什麼", how: "怎麼做", prog: "進步目標", demoVid: "看示範", posing: "Posing 練習 · 15 分鐘", posingVids: "示範影片", logToday: "回報今天",
-    whichDay: "今天做的是哪一天的課", setN: n => `第 ${n} 組`, addSet: "＋ 加一組", delSet: "－ 少一組", target: s => `目標 ${s}`, watchVid: "看 YouTube 示範影片", vidShort: "影片",
+    sameUp: "同上", sameUpLong: "跟上一組一樣", whichDay: "今天做的是哪一天的課", setN: n => `第 ${n} 組`, addSet: "＋ 加一組", delSet: "－ 少一組", target: s => `目標 ${s}`, watchVid: "看 YouTube 示範影片", vidShort: "影片",
     runPart: "跑步", liftPart: "重訓／站點", stp: { done: "完成", partial: "部分完成", none: "還沒做" },
     weightHint: "起床、上完廁所、吃東西前量",
     tips: { plan: ["怎麼看課表", "點開每個動作，可以看到「為什麼」「怎麼做」；左邊的 ▶ 是示範影片。"],
@@ -616,7 +619,7 @@ const T = {
     startTraining: "Start training", logged: "Logged today", rest: "Rest well", restSub: "Today is a rest day", noFb: "Your coach's feedback will show up here.",
     exercises: n => `${n} exercise${n === 1 ? "" : "s"}`, home: "Home", program: "Program", progress: "Progress", me: "Me",
     why: "WHY", how: "HOW", prog: "PROGRESS", demoVid: "Watch", posing: "Posing practice · 15 min", posingVids: "Demo videos", logToday: "Log today",
-    whichDay: "Which day's session are you doing?", setN: n => `Set ${n}`, addSet: "+ Add set", delSet: "− Remove set", target: s => `Target ${s}`, watchVid: "Watch the demo on YouTube", vidShort: "Video",
+    sameUp: "Same", sameUpLong: "same as the set above", whichDay: "Which day's session are you doing?", setN: n => `Set ${n}`, addSet: "+ Add set", delSet: "− Remove set", target: s => `Target ${s}`, watchVid: "Watch the demo on YouTube", vidShort: "Video",
     runPart: "Run", liftPart: "Strength / stations", stp: { done: "Done", partial: "Partial", none: "Not yet" },
     weightHint: "After waking up and the bathroom, before eating",
     tips: { plan: ["Reading your program", "Tap an exercise to see why and how; the ▶ on the left plays a demo video."],
@@ -1047,7 +1050,15 @@ function fillForm_() {
       mn.type = pl.type = "button"; mn.setAttribute("aria-label", "-2.5 kg"); pl.setAttribute("aria-label", "+2.5 kg");
       const go = d => { const cur = kg.value === "" ? (num(kg.placeholder) ?? 0) : Number(kg.value); kg.value = Math.max(0, Math.round((cur + d * 2.5) * 10) / 10); kg.classList.remove("bmp"); void kg.offsetWidth; kg.classList.add("bmp"); updProg(); };
       mn.onclick = () => go(-1); pl.onclick = () => go(1); stp.append(mn, pl);
-      r.append(kg, el("span", "kg", "u"), stp, rp, el("span", lang === "zh" ? "次" : "", "u")); rows.append(r); updProg();
+      r.append(kg, el("span", "kg", "u"), stp, rp, el("span", lang === "zh" ? "次" : "", "u"));
+      if (i > 0) {
+        const same = el("button", t().sameUp, "same"); same.type = "button"; same.setAttribute("aria-label", `${liftName(k)} ${t().setN(i + 1)}：${t().sameUpLong}`);
+        same.onclick = () => { const up = r.previousElementSibling; if (!up) return; const uk = up.querySelector(".kg"), ur = up.querySelector(".reps");
+          kg.value = uk.value !== "" ? uk.value : (num(uk.placeholder) ?? ""); rp.value = ur.value !== "" ? ur.value : (num(ur.placeholder) ?? "");
+          [kg, rp].forEach(x => { x.classList.remove("bmp"); void x.offsetWidth; x.classList.add("bmp"); }); updProg(); };
+        r.append(same);
+      } else r.append(el("span", null, "same ph"));
+      rows.append(r); updProg();
     };
     for (let i = 0; i < want; i++) {
       const dl = dr && dr.lifts && dr.lifts[k];
